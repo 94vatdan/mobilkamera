@@ -13,3 +13,4 @@ target/
 dist/
 android/local.properties
 *.apk
+*.zip
