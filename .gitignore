@@ -1,0 +1,15 @@
+# Hemmelige nøkler: legges aldri i git
+android/keystore.properties
+android/*.jks
+windows/release-keys/secret.hex
+
+# Bygg og lokale verktøymapper
+.gradle/
+.gradle-home/
+.android-home/
+.cargo-home/
+build/
+target/
+dist/
+android/local.properties
+*.apk

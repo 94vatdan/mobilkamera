@@ -1,0 +1,6 @@
+[package]
+name = "mobilkamera-shared"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]

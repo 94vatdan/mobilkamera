@@ -1,0 +1,104 @@
+# Lager en ny utgivelse når du pusher en tag, f.eks.:
+#   git tag v0.3.0 && git push origin v0.3.0
+# Bygger Android-APK og Windows-filer, signerer dem og publiserer latest.json.
+# Appene som er installert, oppdaterer seg selv ut fra latest.json.
+#
+# Hemmeligheter som må ligge i repoet (Settings → Secrets → Actions), se README:
+#   ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, UPDATE_SIGNING_KEY
+
+name: Utgivelse
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  UPDATE_URL: https://github.com/${{ github.repository }}/releases/latest/download/latest.json
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sett versjon
+        shell: pwsh
+        working-directory: windows
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          (Get-Content Cargo.toml) -replace '^version = ".*"', "version = `"$v`"" | Set-Content Cargo.toml
+      - name: Bygg
+        working-directory: windows
+        env:
+          MOBILKAMERA_UPDATE_URL: ${{ env.UPDATE_URL }}
+        run: |
+          cargo build --release -p mobilkamera -p mobilkamera-vcam
+          mkdir out
+          copy target\release\mobilkamera.exe, target\release\mobilkamera_vcam.dll, install.ps1, uninstall.ps1 out\
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: windows/out/*
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.9.4"
+      - name: Signeringsnøkkel
+        working-directory: android
+        run: |
+          echo "${{ secrets.ANDROID_KEYSTORE_B64 }}" | base64 -d > mobilkamera-release.jks
+          printf "storeFile=mobilkamera-release.jks\nstorePassword=%s\nkeyAlias=mobilkamera\nkeyPassword=%s\n" \
+            "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" "${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" > keystore.properties
+      - name: Bygg APK
+        working-directory: android
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          gradle assembleRelease -PversionName="$V" -PversionCode="$(../tools/version-code.sh "$V")" -PupdateUrl="$UPDATE_URL"
+          cp app/build/outputs/apk/release/app-release.apk mobilkamera.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: android/mobilkamera.apk
+
+  publish:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Lag og signer latest.json
+        env:
+          UPDATE_SIGNING_KEY: ${{ secrets.UPDATE_SIGNING_KEY }}
+        run: |
+          set -e
+          V="${GITHUB_REF_NAME#v}"
+          BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
+          printf "%s" "$UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/secret.hex"
+          cargo run -q --release --manifest-path windows/Cargo.toml -p mobilkamera-release-tool -- \
+            sign "$RUNNER_TEMP/secret.hex" "$V" "$BASE" dist/mobilkamera.exe dist/mobilkamera_vcam.dll > "$RUNNER_TEMP/windows.json"
+          rm "$RUNNER_TEMP/secret.hex"
+          APK_SHA=$(sha256sum dist/mobilkamera.apk | cut -d' ' -f1)
+          CODE=$(tools/version-code.sh "$V")
+          printf '{"android":{"versionCode":%s,"versionName":"%s","url":"%s/mobilkamera.apk","sha256":"%s"},"windows":%s}\n' \
+            "$CODE" "$V" "$BASE" "$APK_SHA" "$(cat "$RUNNER_TEMP/windows.json")" > dist/latest.json
+          cat dist/latest.json
+          (cd dist && zip -q mobilkamera-windows.zip mobilkamera.exe mobilkamera_vcam.dll install.ps1 uninstall.ps1)
+      - name: Publiser
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "Mobilkamera $GITHUB_REF_NAME" --notes "Installerte apper oppdaterer seg selv." \
+            dist/latest.json dist/mobilkamera.apk dist/mobilkamera.exe dist/mobilkamera_vcam.dll dist/mobilkamera-windows.zip

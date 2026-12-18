@@ -1,0 +1,29 @@
+[package]
+name = "mobilkamera"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "mobilkamera"
+path = "src/main.rs"
+
+[dependencies]
+mobilkamera-shared = { path = "../shared" }
+sha2 = { version = "0.11", default-features = false }
+ed25519-dalek = { version = "3", default-features = false }
+
+[target.'cfg(windows)'.dependencies.windows]
+workspace = true
+features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Threading",
+    "Win32_Security",
+    "Win32_System_LibraryLoader",
+    "Win32_Media_MediaFoundation",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_UI_Shell",
+    "Win32_Networking_WinHttp",
+    "Win32_Graphics_Gdi",
+    "Win32_NetworkManagement_Dns",
+]
