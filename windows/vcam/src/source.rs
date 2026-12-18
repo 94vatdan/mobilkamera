@@ -49,7 +49,7 @@ enum SourceState {
     Shutdown,
 }
 
-#[implement(IMFMediaSourceEx, IKsControl)]
+#[implement(IMFMediaSourceEx, IKsControl, IMFGetService)]
 pub struct MediaSource {
     queue: FreeThreaded<IMFMediaEventQueue>,
     descriptor: FreeThreaded<IMFPresentationDescriptor>,
@@ -203,6 +203,12 @@ impl IMFMediaSourceEx_Impl for MediaSource_Impl {
     fn SetD3DManager(&self, _manager: Ref<IUnknown>) -> Result<()> {
         // Fase 1 leverer bilder i vanlig minne. GPU-overføring kommer i fase 2.
         Ok(())
+    }
+}
+
+impl IMFGetService_Impl for MediaSource_Impl {
+    fn GetService(&self, _service: *const GUID, _riid: *const GUID, _ppv: *mut *mut std::ffi::c_void) -> Result<()> {
+        Err(MF_E_UNSUPPORTED_SERVICE.into())
     }
 }
 

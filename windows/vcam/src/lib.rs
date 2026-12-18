@@ -6,6 +6,7 @@
 #![cfg(windows)]
 #![allow(non_snake_case)]
 
+mod activate;
 mod decoder;
 mod frames;
 mod receiver;
@@ -34,8 +35,8 @@ impl IClassFactory_Impl for Factory_Impl {
         if !outer.is_null() {
             return Err(windows::Win32::Foundation::CLASS_E_NOAGGREGATION.into());
         }
-        let source = source::create_source().inspect_err(|e| log(&format!("Kunne ikke lage kamerakilde: {e}")))?;
-        unsafe { source.query(iid, object).ok() }
+        let activate = activate::Activate::new().inspect_err(|e| log(&format!("Kunne ikke lage aktivator: {e}")))?;
+        unsafe { activate.query(iid, object).ok() }
     }
 
     fn LockServer(&self, _lock: BOOL) -> Result<()> {

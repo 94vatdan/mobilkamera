@@ -82,15 +82,19 @@ mod win {
         shared::log("app", &format!("Starter Mobilkamera {}", env!("CARGO_PKG_VERSION")));
 
         // Det virtuelle kameraet finnes så lenge `_camera` lever (resten av programmet).
+        // Feiler kameraet, fortsetter appen likevel, slik at den kan hente en rettet versjon.
         let _camera = match register_camera() {
-            Ok(c) => c,
+            Ok(c) => Some(c),
             Err(e) => {
                 shared::log("app", &format!("Kunne ikke registrere kameraet: {e}"));
-                message(&format!(
-                    "Kunne ikke lage det virtuelle kameraet.\n\n{e}\n\n\
-                     Mobilkamera krever Windows 11, og at install.ps1 er kjørt som administrator."
-                ));
-                return;
+                *UPDATE_STATUS.lock().unwrap() = format!("Kameraet virker ikke ({e}). Venter på oppdatering …");
+                std::thread::spawn(move || {
+                    message(&format!(
+                        "Kunne ikke lage det virtuelle kameraet.\n\n{e}\n\n\
+                         Appen ser etter en rettet versjon og oppdaterer seg selv."
+                    ))
+                });
+                None
             }
         };
 

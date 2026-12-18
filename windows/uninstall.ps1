@@ -1,4 +1,4 @@
-# Mobilkamera – avinstallering. Kjør som administrator:
+﻿# Mobilkamera – avinstallering. Kjør som administrator:
 #   powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
 
 $ErrorActionPreference = 'Continue'

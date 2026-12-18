@@ -1,4 +1,4 @@
-# Mobilkamera – installasjon på Windows 11.
+﻿# Mobilkamera – installasjon på Windows 11.
 # Kjør én gang som administrator i mappen der mobilkamera.exe og mobilkamera_vcam.dll ligger:
 #   Høyreklikk Start → «Terminal (administrator)», og kjør:
 #   powershell -ExecutionPolicy Bypass -File .\install.ps1
