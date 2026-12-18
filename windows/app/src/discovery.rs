@@ -115,7 +115,12 @@ pub fn run(on_change: impl Fn()) {
         on_change();
     }
     loop {
-        let phones = scan(Duration::from_secs(3));
+        let mut phones = scan(Duration::from_secs(3));
+        // mDNS-svar blokkeres ofte av brannmuren når nettet er «Offentlig».
+        // Da leter vi selv: utgående TCP til mobilens port på hele det lokale nettet.
+        if phones.is_empty() && CURRENT.lock().unwrap().is_none() {
+            phones = scan_subnet();
+        }
         if let Some(phone) = choose(&phones) {
             let changed = CURRENT.lock().unwrap().as_ref().map(|c| c.addr != phone.addr || c.name != phone.name).unwrap_or(true);
             if changed {
@@ -128,7 +133,7 @@ pub fn run(on_change: impl Fn()) {
             }
         }
         let known = CURRENT.lock().unwrap().is_some();
-        std::thread::sleep(Duration::from_secs(if known { 60 } else { 5 }));
+        std::thread::sleep(Duration::from_secs(if known { 60 } else { 10 }));
     }
 }
 
@@ -141,4 +146,56 @@ fn choose(phones: &[Phone]) -> Option<Phone> {
         }
     }
     phones.first().cloned()
+}
+
+/// IPv4-adressen PC-en bruker ut på nettet (sender ingen pakker).
+fn local_ipv4() -> Option<Ipv4Addr> {
+    let sock = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
+    sock.connect("192.0.2.1:9").ok()?;
+    match sock.local_addr().ok()?.ip() {
+        std::net::IpAddr::V4(ip) if !ip.is_loopback() && !ip.is_unspecified() => Some(ip),
+        _ => None,
+    }
+}
+
+/// Prøver alle 254 adressene i PC-ens /24-nett på mobilens kontrollport.
+/// Godtar bare noe som svarer med Mobilkamera-HELLO.
+fn scan_subnet() -> Vec<Phone> {
+    let Some(me) = local_ipv4() else { return Vec::new() };
+    let [a, b, c, mine] = me.octets();
+    let found = std::sync::Arc::new(Mutex::new(Vec::new()));
+    let hosts: Vec<u8> = (1..=254u8).filter(|&h| h != mine).collect();
+    let handles: Vec<_> = hosts
+        .chunks(8)
+        .map(|chunk| {
+            let chunk = chunk.to_vec();
+            let found = found.clone();
+            std::thread::spawn(move || {
+                for h in chunk {
+                    let addr = SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::new(a, b, c, h), shared::CONTROL_PORT));
+                    let Ok(s) = std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(400)) else { continue };
+                    let _ = s.set_read_timeout(Some(Duration::from_millis(1500)));
+                    let mut s = s;
+                    if let Ok(m) = shared::read_message(&mut s) {
+                        if m.kind == shared::msg::HELLO {
+                            let hello = String::from_utf8_lossy(&m.payload).into_owned();
+                            let name = hello
+                                .split("\"name\":\"")
+                                .nth(1)
+                                .and_then(|r| r.split('"').next())
+                                .unwrap_or("Mobil")
+                                .to_string();
+                            found.lock().unwrap().push(Phone { name, addr });
+                        }
+                    }
+                }
+            })
+        })
+        .collect();
+    for h in handles {
+        let _ = h.join();
+    }
+    let v = found.lock().unwrap().clone();
+    shared::log("app", &format!("Nettsøk på {a}.{b}.{c}.0/24: fant {} mobil(er)", v.len()));
+    v
 }
