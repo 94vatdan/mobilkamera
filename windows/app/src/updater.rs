@@ -22,7 +22,14 @@ const PUBLIC_KEY_HEX: &str = include_str!("../../release-keys/public.hex");
 const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 
 /// Bare disse filene kan oppdateres.
-const ALLOWED_FILES: &[&str] = &["mobilkamera.exe", "mobilkamera_vcam.dll"];
+const ALLOWED_FILES: &[&str] = &[
+    "mobilkamera.exe",
+    "mobilkamera_vcam.dll",
+    // Googles adb, for kabel.
+    "adb.exe",
+    "AdbWinApi.dll",
+    "AdbWinUsbApi.dll",
+];
 
 pub fn enabled() -> bool {
     UPDATE_URL.is_some_and(|u| u.starts_with("https://"))
@@ -73,6 +80,13 @@ pub fn check_and_install(status: &impl Fn(String)) -> Result<bool, String> {
     let dir = shared::app_dir();
     let mut downloaded = Vec::new();
     for f in &release.files {
+        // Hopp over filer som allerede er like (adb endres sjelden).
+        if let Ok(local) = std::fs::read(dir.join(&f.name)) {
+            let h: String = Sha256::digest(&local).iter().map(|b| format!("{b:02x}")).collect();
+            if h == f.sha256 {
+                continue;
+            }
+        }
         let data = http::get(&f.url, 50 * 1024 * 1024)?;
         let hash: String = Sha256::digest(&data).iter().map(|b| format!("{b:02x}")).collect();
         if hash != f.sha256 {
@@ -89,10 +103,13 @@ pub fn check_and_install(status: &impl Fn(String)) -> Result<bool, String> {
         std::thread::sleep(Duration::from_secs(30));
     }
 
+    if downloaded.iter().any(|(_, t)| t.file_name().is_some_and(|n| n.to_string_lossy().starts_with("Adb") || n == "adb.exe")) {
+        crate::usb::shutdown();
+    }
     for (new, target) in &downloaded {
         replace_file(new, target)?;
     }
-    if release.files.iter().any(|f| f.name == "mobilkamera_vcam.dll") {
+    if downloaded.iter().any(|(_, t)| t.ends_with("mobilkamera_vcam.dll")) {
         // Kameratjenesten har den gamle DLL-en lastet. En kopi med versjonsnavn
         // og en peker gjør at den sender videre til den nye neste gang kameraet åpnes.
         let versioned = format!("mobilkamera_vcam-{}.dll", release.version);

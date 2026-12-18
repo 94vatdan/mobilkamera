@@ -18,6 +18,8 @@ mod discovery;
 mod http;
 #[cfg(windows)]
 mod updater;
+#[cfg(windows)]
+mod usb;
 
 #[cfg(windows)]
 fn main() {
@@ -26,7 +28,7 @@ fn main() {
 
 #[cfg(windows)]
 mod win {
-    use crate::{discovery, updater};
+    use crate::{discovery, updater, usb};
     use mobilkamera_shared as shared;
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicIsize, Ordering};
@@ -99,6 +101,7 @@ mod win {
         };
 
         std::thread::Builder::new().name("discovery".into()).spawn(|| discovery::run(refresh)).ok();
+        std::thread::Builder::new().name("usb".into()).spawn(|| usb::run(refresh)).ok();
         std::thread::Builder::new()
             .name("updater".into())
             .spawn(|| {
@@ -170,8 +173,16 @@ mod win {
             None => "Leter etter mobilen … (åpne appen på mobilen)".to_string(),
         };
         let cam = if shared::in_use_file().exists() { "Kameraet er i bruk" } else { "Kameraet er av" };
+        let mut lines = vec![phone, cam.to_string()];
+        let cable = usb::STATUS.lock().unwrap().clone();
+        if !cable.is_empty() && !cable.ends_with("tilkoblet") {
+            lines.push(cable);
+        }
         let upd = UPDATE_STATUS.lock().unwrap().clone();
-        if upd.is_empty() { format!("{phone}\n{cam}") } else { format!("{phone}\n{cam}\n{upd}") }
+        if !upd.is_empty() {
+            lines.push(upd);
+        }
+        lines.join("\n")
     }
 
     /// Kan kalles fra hvilken som helst tråd.
@@ -308,7 +319,10 @@ mod win {
                         ID_LOGS => {
                             let _ = std::process::Command::new("explorer.exe").arg(shared::data_dir()).spawn();
                         }
-                        ID_QUIT => PostQuitMessage(0),
+                        ID_QUIT => {
+                            usb::shutdown();
+                            PostQuitMessage(0)
+                        }
                         _ => {}
                     }
                     LRESULT(0)

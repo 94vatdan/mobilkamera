@@ -37,6 +37,15 @@ jobs:
           cargo build --release -p mobilkamera -p mobilkamera-vcam
           mkdir out
           copy target\release\mobilkamera.exe, target\release\mobilkamera_vcam.dll, install.ps1, uninstall.ps1 out\
+      - name: Hent adb (Google platform-tools), for kabel
+        shell: pwsh
+        working-directory: windows
+        run: |
+          Invoke-WebRequest https://dl.google.com/android/repository/platform-tools-latest-windows.zip -OutFile pt.zip
+          Expand-Archive pt.zip pt
+          $sig = Get-AuthenticodeSignature pt\platform-tools\adb.exe
+          if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Google') { throw "adb.exe er ikke signert av Google: $($sig.Status)" }
+          copy pt\platform-tools\adb.exe, pt\platform-tools\AdbWinApi.dll, pt\platform-tools\AdbWinUsbApi.dll out\
       - uses: actions/upload-artifact@v4
         with:
           name: windows
@@ -88,17 +97,17 @@ jobs:
           BASE="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}"
           printf "%s" "$UPDATE_SIGNING_KEY" > "$RUNNER_TEMP/secret.hex"
           cargo run -q --release --manifest-path windows/Cargo.toml -p mobilkamera-release-tool -- \
-            sign "$RUNNER_TEMP/secret.hex" "$V" "$BASE" dist/mobilkamera.exe dist/mobilkamera_vcam.dll > "$RUNNER_TEMP/windows.json"
+            sign "$RUNNER_TEMP/secret.hex" "$V" "$BASE" dist/mobilkamera.exe dist/mobilkamera_vcam.dll dist/adb.exe dist/AdbWinApi.dll dist/AdbWinUsbApi.dll > "$RUNNER_TEMP/windows.json"
           rm "$RUNNER_TEMP/secret.hex"
           APK_SHA=$(sha256sum dist/mobilkamera.apk | cut -d' ' -f1)
           CODE=$(tools/version-code.sh "$V")
           printf '{"android":{"versionCode":%s,"versionName":"%s","url":"%s/mobilkamera.apk","sha256":"%s"},"windows":%s}\n' \
             "$CODE" "$V" "$BASE" "$APK_SHA" "$(cat "$RUNNER_TEMP/windows.json")" > dist/latest.json
           cat dist/latest.json
-          (cd dist && zip -q mobilkamera-windows.zip mobilkamera.exe mobilkamera_vcam.dll install.ps1 uninstall.ps1)
+          (cd dist && zip -q mobilkamera-windows.zip mobilkamera.exe mobilkamera_vcam.dll adb.exe AdbWinApi.dll AdbWinUsbApi.dll install.ps1 uninstall.ps1)
       - name: Publiser
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" --title "Mobilkamera $GITHUB_REF_NAME" --notes "Installerte apper oppdaterer seg selv." \
-            dist/latest.json dist/mobilkamera.apk dist/mobilkamera.exe dist/mobilkamera_vcam.dll dist/mobilkamera-windows.zip
+            dist/latest.json dist/mobilkamera.apk dist/mobilkamera.exe dist/mobilkamera_vcam.dll dist/adb.exe dist/AdbWinApi.dll dist/AdbWinUsbApi.dll dist/mobilkamera-windows.zip

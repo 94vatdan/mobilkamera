@@ -27,6 +27,8 @@ if (-not $LoggedIn) { $LoggedIn = "$env:USERDOMAIN\$env:USERNAME" }
 
 Write-Host 'Stopper eventuell kjørende Mobilkamera …'
 Get-Process mobilkamera -ErrorAction SilentlyContinue | Stop-Process -Force
+# Vår adb (kabel), bare den som kjører fra Mobilkamera-mappen.
+Get-Process adb -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$env:ProgramData\Mobilkamera\*" } | Stop-Process -Force
 Start-Sleep -Milliseconds 500
 
 Write-Host "Kopierer filer til $AppDir …"
@@ -35,6 +37,11 @@ New-Item -ItemType Directory -Force -Path $AppDir | Out-Null
 Remove-Item -ErrorAction SilentlyContinue (Join-Path $AppDir 'vcam-current.txt')
 Copy-Item -Force (Join-Path $PSScriptRoot 'mobilkamera.exe') $Exe
 Copy-Item -Force (Join-Path $PSScriptRoot 'mobilkamera_vcam.dll') $Dll
+# Googles adb, for kabel (USB).
+foreach ($f in 'adb.exe', 'AdbWinApi.dll', 'AdbWinUsbApi.dll') {
+    $src = Join-Path $PSScriptRoot $f
+    if (Test-Path $src) { Copy-Item -Force $src (Join-Path $AppDir $f) }
+}
 
 # Tilgang:
 #  - Din bruker: endre (auto-oppdatering og phone.txt).

@@ -46,3 +46,15 @@ Disse filene er hemmelige og ligger ikke i git:
 - `windows/release-keys/secret.hex`: Windows-appen godtar bare oppdateringer signert med denne.
 
 **Mister du dem, kan ikke appene oppdatere seg selv lenger**, og alle må installere på nytt for hånd. Ta en sikkerhetskopi, for eksempel i en passordbehandler.
+
+## Kabel (USB)
+
+Plugg mobilen inn i PC-en med kabel, så bruker Mobilkamera kabelen i stedet for Wi-Fi.
+Appen åpnes da av seg selv på mobilen. Første gang må du gjøre dette på mobilen:
+
+1. Innstillinger → Om telefonen → trykk 7 ganger på «Delversjon» (Build number).
+2. Innstillinger → System → Utvikleralternativer → slå på «USB-feilsøking».
+3. Plugg inn kabelen og trykk «Tillat» (kryss av for «Tillat alltid fra denne datamaskinen»).
+
+Etter det holder det å plugge inn kabelen. Trekker du den ut, går den tilbake til Wi-Fi.
+PC-appen bruker Googles `adb` (følger med) til å sende videoen gjennom kabelen.

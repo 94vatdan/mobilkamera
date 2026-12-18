@@ -109,8 +109,9 @@ fn stream_from(
     let mut decoder = open_decoder(width, height, true)?;
     let mut pending_config: Vec<u8> = Vec::new();
     let mut frames_seen = 0u64;
-    let mut stats = Stats::default();
+    let mut stats = Stats { all_black: true, ..Default::default() };
     let mut errors_in_row = 0u32;
+    let mut hw_verified = false;
     let clock = Instant::now();
     let mut last_ping = Instant::now() - Duration::from_secs(10);
     let mut last_report = Instant::now();
@@ -158,8 +159,21 @@ fn stream_from(
                     frames.publish(buf);
                     st.decoded += 1;
                     st.decode_us_sum += arrived.elapsed().as_micros() as u64;
-                    st.luma_sum += average_luma(y, stride, w, h);
+                    let (avg, max) = luma_stats(y, stride, w, h);
+                    st.luma_sum += avg;
+                    st.all_black = st.all_black && max <= 16;
+                    st.checked += 1;
                 });
+                // Skjermkort-dekoderen leverer bilder, men alle er helt svarte: bytt til prosessoren.
+                if decoder.is_hardware() && !hw_verified {
+                    if !stats.all_black {
+                        hw_verified = true;
+                    } else if stats.checked >= 90 {
+                        log("Skjermkortet gir bare svarte bilder. Bytter til prosessoren.");
+                        decoder = open_decoder(width, height, false)?;
+                        shared::write_message(&mut s, msg::KEYFRAME, &[]).map_err(|e| e.to_string())?;
+                    }
+                }
                 match result {
                     Ok(()) => errors_in_row = 0,
                     Err(e) => {
@@ -195,7 +209,7 @@ fn stream_from(
 
         if last_report.elapsed() >= Duration::from_secs(5) {
             log(&stats.report(frames.take_delivery_ms(), decoder.is_hardware()));
-            stats = Stats::default();
+            stats = Stats { all_black: stats.all_black && !hw_verified, checked: stats.checked, ..Default::default() };
             last_report = Instant::now();
         }
     }
@@ -232,6 +246,9 @@ struct Stats {
     phone_n: u64,
     rtt_us_sum: u64,
     rtt_n: u64,
+    /// Har alle bildene så langt vært helt svarte (nøyaktig 16)?
+    all_black: bool,
+    checked: u64,
 }
 
 impl Stats {
@@ -260,16 +277,18 @@ impl Stats {
     }
 }
 
-/// Gjennomsnittlig lysstyrke i et rutenett av punkter (billig). 16 = svart, 235 = hvit.
-fn average_luma(y: &[u8], stride: usize, w: u32, h: u32) -> u64 {
-    let (mut sum, mut n) = (0u64, 0u64);
+/// Gjennomsnittlig og høyeste lysstyrke i et rutenett av punkter (billig). 16 = svart, 235 = hvit.
+fn luma_stats(y: &[u8], stride: usize, w: u32, h: u32) -> (u64, u8) {
+    let (mut sum, mut n, mut max) = (0u64, 0u64, 0u8);
     for r in (0..h as usize).step_by(64) {
         for c in (0..w as usize).step_by(64) {
-            sum += y[r * stride + c] as u64;
+            let v = y[r * stride + c];
+            sum += v as u64;
+            max = max.max(v);
             n += 1;
         }
     }
-    sum / n.max(1)
+    (sum / n.max(1), max)
 }
 
 /// Kopierer et dekodet NV12-bilde inn i det faste formatet kameraet tilbyr.

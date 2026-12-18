@@ -23,6 +23,45 @@ static FOUND: Mutex<Vec<Phone>> = Mutex::new(Vec::new());
 
 /// Gjeldende mobil (vises i tray-menyen).
 pub static CURRENT: Mutex<Option<Phone>> = Mutex::new(None);
+/// Mobil koblet til med kabel. Går foran Wi-Fi.
+static USB: Mutex<Option<Phone>> = Mutex::new(None);
+/// Siste mobil funnet på Wi-Fi, så vi kan gå tilbake til den når kabelen trekkes ut.
+static WIFI: Mutex<Option<Phone>> = Mutex::new(None);
+
+/// Gjør `phone` til gjeldende mobil og forteller kamera-DLL-en det (phone.txt).
+fn set_current(phone: Option<Phone>, on_change: &impl Fn()) {
+    let changed = {
+        let cur = CURRENT.lock().unwrap();
+        match (&*cur, &phone) {
+            (Some(c), Some(p)) => c.addr != p.addr || c.name != p.name,
+            (None, None) => false,
+            _ => true,
+        }
+    };
+    if !changed {
+        return;
+    }
+    if let Some(p) = &phone {
+        if let Err(e) = shared::write_phone_addr(p.addr) {
+            shared::log("app", &format!("Kunne ikke skrive phone.txt: {e}"));
+        }
+        shared::log("app", &format!("Fant mobil: {} på {}", p.name, p.addr));
+    }
+    *CURRENT.lock().unwrap() = phone;
+    on_change();
+}
+
+/// Kalles av kabel-delen når en mobil kobles til (Some) eller fra (None).
+pub fn set_usb(phone: Option<Phone>, on_change: &impl Fn()) {
+    *USB.lock().unwrap() = phone.clone();
+    match phone {
+        Some(p) => set_current(Some(p), on_change),
+        None => {
+            let wifi = WIFI.lock().unwrap().clone();
+            set_current(wifi, on_change);
+        }
+    }
+}
 
 unsafe fn pwstr_to_string(p: PWSTR) -> String {
     if p.is_null() { String::new() } else { unsafe { p.to_string().unwrap_or_default() } }
@@ -110,7 +149,8 @@ fn scan(wait: Duration) -> Vec<Phone> {
 /// (i tilfelle mobilen får ny IP-adresse).
 pub fn run(on_change: impl Fn()) {
     // Start med det vi visste sist.
-    if let Some(addr) = shared::read_phone_addr() {
+    // (Ikke en gammel kabeladresse: er kabelen i, finner kabel-delen den selv.)
+    if let Some(addr) = shared::read_phone_addr().filter(|a| !a.ip().is_loopback()) {
         *CURRENT.lock().unwrap() = Some(Phone { name: "Mobil".into(), addr });
         on_change();
     }
@@ -122,14 +162,10 @@ pub fn run(on_change: impl Fn()) {
             phones = scan_subnet();
         }
         if let Some(phone) = choose(&phones) {
-            let changed = CURRENT.lock().unwrap().as_ref().map(|c| c.addr != phone.addr || c.name != phone.name).unwrap_or(true);
-            if changed {
-                if let Err(e) = shared::write_phone_addr(phone.addr) {
-                    shared::log("app", &format!("Kunne ikke skrive phone.txt: {e}"));
-                }
-                shared::log("app", &format!("Fant mobil: {} på {}", phone.name, phone.addr));
-                *CURRENT.lock().unwrap() = Some(phone);
-                on_change();
+            *WIFI.lock().unwrap() = Some(phone.clone());
+            // Kabel går foran Wi-Fi.
+            if USB.lock().unwrap().is_none() {
+                set_current(Some(phone), &on_change);
             }
         }
         let known = CURRENT.lock().unwrap().is_some();
@@ -139,7 +175,7 @@ pub fn run(on_change: impl Fn()) {
 
 /// Finnes flere mobiler, beholdes den vi brukte sist (fase 1 har ikke valg i menyen ennå).
 fn choose(phones: &[Phone]) -> Option<Phone> {
-    let current = CURRENT.lock().unwrap().clone();
+    let current = WIFI.lock().unwrap().clone().or_else(|| CURRENT.lock().unwrap().clone());
     if let Some(c) = &current {
         if let Some(p) = phones.iter().find(|p| p.name == c.name || p.addr.ip() == c.addr.ip()) {
             return Some(p.clone());

@@ -19,6 +19,10 @@ pub struct Decoder {
     out_plane_height: u32,
     /// Holdes i live så lenge dekoderen bruker skjermkortet.
     _manager: Option<IMFDXGIDeviceManager>,
+    /// Skjermkort-enheten, for å kopiere ferdige bilder ut til vanlig minne.
+    d3d: Option<(ID3D11Device, ID3D11DeviceContext)>,
+    /// Gjenbrukt «staging»-tekstur som skjermkortet kopierer hvert bilde til.
+    staging: Option<(ID3D11Texture2D, D3D11_TEXTURE2D_DESC)>,
     hardware: bool,
 }
 
@@ -27,7 +31,7 @@ fn pack(a: u32, b: u32) -> u64 {
 }
 
 /// Lager en D3D11-enhet med videostøtte og en DXGI-enhetsbehandler dekoderen kan bruke.
-fn create_d3d_manager() -> Result<IMFDXGIDeviceManager> {
+fn create_d3d_manager() -> Result<(IMFDXGIDeviceManager, ID3D11Device, ID3D11DeviceContext)> {
     unsafe {
         let levels: [D3D_FEATURE_LEVEL; 4] =
             [D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_10_1, D3D_FEATURE_LEVEL_10_0];
@@ -45,8 +49,9 @@ fn create_d3d_manager() -> Result<IMFDXGIDeviceManager> {
             Some(&mut context),
         )?;
         let device = device.ok_or(windows::core::Error::from(E_NOTIMPL))?;
+        let context = context.ok_or(windows::core::Error::from(E_NOTIMPL))?;
         // Dekoderen bruker enheten fra flere tråder.
-        if let Some(mt) = context.and_then(|c| c.cast::<ID3D11Multithread>().ok()) {
+        if let Ok(mt) = context.cast::<ID3D11Multithread>() {
             let _ = mt.SetMultithreadProtected(true);
         }
         let mut token = 0u32;
@@ -54,7 +59,7 @@ fn create_d3d_manager() -> Result<IMFDXGIDeviceManager> {
         MFCreateDXGIDeviceManager(&mut token, &mut manager)?;
         let manager = manager.ok_or(windows::core::Error::from(E_NOTIMPL))?;
         manager.ResetDevice(&device, token)?;
-        Ok(manager)
+        Ok((manager, device, context))
     }
 }
 
@@ -69,14 +74,16 @@ impl Decoder {
             }
 
             let mut manager = None;
+            let mut d3d = None;
             if hardware {
                 let aware = attrs.as_ref().and_then(|a| a.GetUINT32(&MF_SA_D3D11_AWARE).ok()).unwrap_or(0) != 0;
                 if !aware {
                     return Err(E_NOTIMPL.into());
                 }
-                let m = create_d3d_manager()?;
+                let (m, dev, ctx) = create_d3d_manager()?;
                 mft.ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER, m.as_raw() as usize)?;
                 manager = Some(m);
+                d3d = Some((dev, ctx));
             }
 
             let input = MFCreateMediaType()?;
@@ -94,6 +101,8 @@ impl Decoder {
                 out_stride: width,
                 out_plane_height: height,
                 _manager: manager,
+                d3d,
+                staging: None,
                 hardware,
             };
             dec.select_nv12_output()?;
@@ -186,10 +195,14 @@ impl Decoder {
         }
     }
 
-    fn emit(&self, sample: &IMFSample, on_frame: &mut impl FnMut(&[u8], &[u8], usize, u32, u32)) -> Result<()> {
+    fn emit(&mut self, sample: &IMFSample, on_frame: &mut impl FnMut(&[u8], &[u8], usize, u32, u32)) -> Result<()> {
         unsafe {
             let buffer = sample.GetBufferByIndex(0)?;
-            // Skjermkort-bilder (og vanlige 2D-buffere) leses direkte med riktig pitch.
+            // Skjermkort-bilde: kopier selv til en staging-tekstur og les den.
+            if let Ok(dxgi) = buffer.cast::<IMFDXGIBuffer>() {
+                return self.emit_texture(&dxgi, on_frame);
+            }
+            // Vanlige 2D-buffere leses direkte med riktig pitch.
             if let Ok(b2d) = buffer.cast::<IMF2DBuffer>() {
                 let mut scan0 = std::ptr::null_mut();
                 let mut pitch = 0i32;
@@ -217,6 +230,60 @@ impl Decoder {
                 on_frame(y, uv, stride, self.out_width, self.out_height);
             }
             buffer.Unlock()?;
+            Ok(())
+        }
+    }
+}
+
+impl Decoder {
+    /// Kopierer dekoderens tekstur (riktig del av tekstur-arrayen) til en CPU-lesbar
+    /// staging-tekstur og gir Y- og UV-planet videre.
+    unsafe fn emit_texture(
+        &mut self,
+        dxgi: &IMFDXGIBuffer,
+        on_frame: &mut impl FnMut(&[u8], &[u8], usize, u32, u32),
+    ) -> Result<()> {
+        unsafe {
+            let (_, ctx) = self.d3d.clone().ok_or(windows::core::Error::from(E_NOTIMPL))?;
+            let mut raw = std::ptr::null_mut();
+            dxgi.GetResource(&ID3D11Texture2D::IID, &mut raw)?;
+            let tex = ID3D11Texture2D::from_raw(raw);
+            let index = dxgi.GetSubresourceIndex()?;
+            let mut desc = D3D11_TEXTURE2D_DESC::default();
+            tex.GetDesc(&mut desc);
+
+            let fits = matches!(&self.staging, Some((_, d)) if d.Width == desc.Width && d.Height == desc.Height && d.Format == desc.Format);
+            if !fits {
+                let sd = D3D11_TEXTURE2D_DESC {
+                    Width: desc.Width,
+                    Height: desc.Height,
+                    MipLevels: 1,
+                    ArraySize: 1,
+                    Format: desc.Format,
+                    SampleDesc: desc.SampleDesc,
+                    Usage: D3D11_USAGE_STAGING,
+                    BindFlags: 0,
+                    CPUAccessFlags: D3D11_CPU_ACCESS_READ.0 as u32,
+                    MiscFlags: 0,
+                };
+                let (dev, _) = self.d3d.as_ref().unwrap();
+                let mut t = None;
+                dev.CreateTexture2D(&sd, None, Some(&mut t))?;
+                self.staging = Some((t.ok_or(windows::core::Error::from(E_NOTIMPL))?, sd));
+            }
+            let (staging, sd) = self.staging.as_ref().unwrap();
+            // Kildens del i arrayen er (mip 0, element `index`): subressurs = index * mip-nivåer.
+            let src_sub = index;
+            ctx.CopySubresourceRegion(staging, 0, 0, 0, 0, &tex, src_sub, None);
+            let mut mapped = D3D11_MAPPED_SUBRESOURCE::default();
+            ctx.Map(staging, 0, D3D11_MAP_READ, 0, Some(&mut mapped))?;
+            let stride = mapped.RowPitch as usize;
+            let plane_h = sd.Height as usize;
+            let base = mapped.pData as *const u8;
+            let y = std::slice::from_raw_parts(base, stride * plane_h);
+            let uv = std::slice::from_raw_parts(base.add(stride * plane_h), stride * plane_h / 2);
+            on_frame(y, uv, stride, self.out_width, self.out_height);
+            ctx.Unmap(staging, 0);
             Ok(())
         }
     }
