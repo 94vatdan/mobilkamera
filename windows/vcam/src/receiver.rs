@@ -9,7 +9,7 @@ use std::net::{Shutdown, TcpStream};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 use windows::Win32::Media::MediaFoundation::{MF_VERSION, MFSTARTUP_LITE, MFShutdown, MFStartup};
 use windows::Win32::System::Com::{COINIT_MULTITHREADED, CoInitializeEx, CoUninitialize};
 
@@ -73,7 +73,7 @@ fn run(running: &AtomicBool, socket: &Mutex<Option<TcpStream>>, frames: &FrameSt
             Err(e) => note(&mut last_error, &format!("Forbindelse til {addr}: {e}")),
         }
         *socket.lock().unwrap() = None;
-        frames.reset(width, height);
+        frames.reset();
         if running.load(Ordering::SeqCst) {
             std::thread::sleep(Duration::from_secs(1)); // prøv igjen
         }
@@ -106,22 +106,36 @@ fn stream_from(
     shared::write_message(&mut s, msg::START, &shared::start_payload(width, height, shared::FPS, shared::BITRATE))
         .map_err(|e| e.to_string())?;
 
-    let mut decoder = Decoder::new(width, height, shared::FPS).map_err(|e| format!("dekoder: {e}"))?;
+    let mut decoder = open_decoder(width, height, true)?;
     let mut pending_config: Vec<u8> = Vec::new();
     let mut frames_seen = 0u64;
-    let mut decoded = 0u64;
-    let mut luma_sum = 0u64;
-    let mut errors = 0u64;
-    let mut last_report = std::time::Instant::now();
+    let mut stats = Stats::default();
+    let mut errors_in_row = 0u32;
+    let clock = Instant::now();
+    let mut last_ping = Instant::now() - Duration::from_secs(10);
+    let mut last_report = Instant::now();
 
     while running.load(Ordering::SeqCst) {
+        // Mål tur-retur-tiden til mobilen én gang i sekundet.
+        if last_ping.elapsed() >= Duration::from_secs(1) {
+            let mut p = PING_TAG.to_vec();
+            p.extend_from_slice(&(clock.elapsed().as_micros() as u64).to_be_bytes());
+            shared::write_message(&mut s, msg::PING, &p).map_err(|e| e.to_string())?;
+            last_ping = Instant::now();
+        }
+
         let m = shared::read_message(&mut s).map_err(|e| e.to_string())?;
+        let arrived = Instant::now();
         match m.kind {
             msg::VIDEO if m.flags & msg::FLAG_CONFIG != 0 => {
                 // SPS/PPS: legges foran neste bilde.
                 pending_config = m.payload;
             }
             msg::VIDEO => {
+                if m.reserved != 0xFFFF && m.reserved != 0 {
+                    stats.phone_ms_sum += m.reserved as u64;
+                    stats.phone_n += 1;
+                }
                 let data = if pending_config.is_empty() {
                     m.payload
                 } else {
@@ -129,35 +143,36 @@ fn stream_from(
                     d.extend_from_slice(&m.payload);
                     d
                 };
+                let st = &mut stats;
                 let result = decoder.decode(&data, m.pts_us, |y, uv, stride, w, h| {
-                    decoded += 1;
-                    // Gjennomsnittlig lysstyrke i et rutenett av punkter (billig).
-                    let (mut sum, mut n) = (0u64, 0u64);
-                    for r in (0..h as usize).step_by(64) {
-                        for c in (0..w as usize).step_by(64) {
-                            sum += y[r * stride + c] as u64;
-                            n += 1;
-                        }
+                    // Én kopi: rett fra dekoderen inn i bufferen Windows får.
+                    let Ok(buf) = FrameStore::new_buffer(width, height) else { return };
+                    let size = (width * height * 3 / 2) as usize;
+                    let mut ptr = std::ptr::null_mut();
+                    if unsafe { buf.Lock(&mut ptr, None, None) }.is_err() {
+                        return;
                     }
-                    luma_sum += sum / n.max(1);
-                    frames.publish(|out| copy_nv12(y, uv, stride, w, h, out, width, height));
+                    let out = unsafe { std::slice::from_raw_parts_mut(ptr, size) };
+                    copy_nv12(y, uv, stride, w, h, out, width, height);
+                    let _ = unsafe { buf.Unlock() };
+                    frames.publish(buf);
+                    st.decoded += 1;
+                    st.decode_us_sum += arrived.elapsed().as_micros() as u64;
+                    st.luma_sum += average_luma(y, stride, w, h);
                 });
-                if result.is_err() {
-                    errors += 1;
-                }
-                if last_report.elapsed() >= Duration::from_secs(5) {
-                    log(&format!(
-                        "Siste 5 s: {frames_seen} mottatt totalt, {decoded} dekodet, {errors} feil, snitt-lysstyrke {} (16=svart, 235=hvit)",
-                        luma_sum / decoded.max(1)
-                    ));
-                    decoded = 0;
-                    luma_sum = 0;
-                    errors = 0;
-                    last_report = std::time::Instant::now();
-                }
-                if let Err(e) = result {
-                    log(&format!("Dekodingsfeil: {e}. Ber om nytt nøkkelbilde."));
-                    shared::write_message(&mut s, msg::KEYFRAME, &[]).map_err(|e| e.to_string())?;
+                match result {
+                    Ok(()) => errors_in_row = 0,
+                    Err(e) => {
+                        stats.errors += 1;
+                        errors_in_row += 1;
+                        log(&format!("Dekodingsfeil: {e}. Ber om nytt nøkkelbilde."));
+                        if decoder.is_hardware() && errors_in_row >= 10 {
+                            log("Skjermkortet klarer ikke å dekode denne strømmen. Bytter til prosessoren.");
+                            decoder = open_decoder(width, height, false)?;
+                            errors_in_row = 0;
+                        }
+                        shared::write_message(&mut s, msg::KEYFRAME, &[]).map_err(|e| e.to_string())?;
+                    }
                 }
                 frames_seen += 1;
                 if frames_seen == 1 {
@@ -165,13 +180,96 @@ fn stream_from(
                     log(&format!("Første bilde mottatt ({w}×{h})"));
                 }
             }
+            msg::PING if m.payload.len() == PING_TAG.len() + 8 && m.payload.starts_with(PING_TAG) => {
+                // Svar på vår egen PING: tur-retur-tid.
+                let sent = u64::from_be_bytes(m.payload[PING_TAG.len()..].try_into().unwrap());
+                let rtt = (clock.elapsed().as_micros() as u64).saturating_sub(sent);
+                stats.rtt_us_sum += rtt;
+                stats.rtt_n += 1;
+            }
             msg::PING => {
                 shared::write_message(&mut s, msg::PING, &m.payload).map_err(|e| e.to_string())?;
             }
             _ => {}
         }
+
+        if last_report.elapsed() >= Duration::from_secs(5) {
+            log(&stats.report(frames.take_delivery_ms(), decoder.is_hardware()));
+            stats = Stats::default();
+            last_report = Instant::now();
+        }
     }
     Ok(())
+}
+
+const PING_TAG: &[u8] = b"MKP1";
+
+fn open_decoder(width: u32, height: u32, try_hardware: bool) -> Result<Decoder, String> {
+    if try_hardware {
+        match Decoder::new(width, height, shared::FPS, true) {
+            Ok(d) => {
+                log("Dekoder på skjermkortet (maskinvare).");
+                return Ok(d);
+            }
+            Err(e) => log(&format!("Skjermkort-dekoding er ikke tilgjengelig ({e}). Bruker prosessoren.")),
+        }
+    }
+    let d = Decoder::new(width, height, shared::FPS, false).map_err(|e| format!("dekoder: {e}"))?;
+    log("Dekoder på prosessoren (programvare).");
+    Ok(d)
+}
+
+/// Tall for de siste 5 sekundene, til loggen.
+#[derive(Default)]
+struct Stats {
+    decoded: u64,
+    errors: u64,
+    luma_sum: u64,
+    /// Fra bildet kom inn til det var dekodet og klart.
+    decode_us_sum: u64,
+    /// Bildets alder da mobilen sendte det (kamera + koding + kø på mobilen).
+    phone_ms_sum: u64,
+    phone_n: u64,
+    rtt_us_sum: u64,
+    rtt_n: u64,
+}
+
+impl Stats {
+    fn report(&self, delivery_ms: Option<f64>, hardware: bool) -> String {
+        let avg = |sum: f64, n: u64| (n > 0).then(|| sum / n as f64);
+        let phone = avg(self.phone_ms_sum as f64, self.phone_n);
+        let net = avg(self.rtt_us_sum as f64 / 2000.0, self.rtt_n);
+        let decode = avg(self.decode_us_sum as f64 / 1000.0, self.decoded);
+        let fmt = |v: Option<f64>| v.map(|x| format!("{x:.0}")).unwrap_or_else(|| "?".into());
+        let total = match (phone, net, decode, delivery_ms) {
+            (Some(a), Some(b), Some(c), Some(d)) => format!("{:.0} ms", a + b + c + d),
+            _ => "?".into(),
+        };
+        format!(
+            "Siste 5 s: {} bilder ({:.0}/s), {} feil, lysstyrke {} | forsinkelse ca {total} = mobil {} + nett {} + dekoding {} ({}) + levering {} ms",
+            self.decoded,
+            self.decoded as f64 / 5.0,
+            self.errors,
+            self.luma_sum / self.decoded.max(1),
+            fmt(phone),
+            fmt(net),
+            fmt(decode),
+            if hardware { "skjermkort" } else { "prosessor" },
+            fmt(delivery_ms),
+        )
+    }
+}
+
+/// Gjennomsnittlig lysstyrke i et rutenett av punkter (billig). 16 = svart, 235 = hvit.
+fn average_luma(y: &[u8], stride: usize, w: u32, h: u32) -> u64 {
+    let (mut sum, mut n) = (0u64, 0u64);
+    for r in (0..h as usize).step_by(64) {
+        for c in (0..w as usize).step_by(64) {
+            sum += y[r * stride + c] as u64;
+            n += 1;
+        }
+    }
+    sum / n.max(1)
 }
 
 /// Kopierer et dekodet NV12-bilde inn i det faste formatet kameraet tilbyr.

@@ -1,11 +1,14 @@
 //! H.264 → NV12 med Windows' innebygde H.264-dekoder (Media Foundation MFT).
 //!
-//! Fase 1: dekoderen kjører uten D3D-enhet. Fase 2 flytter dekodingen helt
-//! over på GPU-ens videoblokk (D3D11), slik planen beskriver.
+//! Helst på skjermkortets videoblokk (D3D11/DXVA), så prosessoren nesten ikke
+//! merker det. Støtter ikke maskinen det, dekodes det på prosessoren som før.
 
+use windows::Win32::Foundation::{E_NOTIMPL, HMODULE};
+use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_FEATURE_LEVEL, D3D_FEATURE_LEVEL_10_0, D3D_FEATURE_LEVEL_10_1, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_11_1};
+use windows::Win32::Graphics::Direct3D11::*;
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
-use windows::core::Result;
+use windows::core::{Interface, Result};
 
 pub struct Decoder {
     mft: IMFTransform,
@@ -14,18 +17,66 @@ pub struct Decoder {
     out_stride: u32,
     /// Høyden på Y-planet i bufferen (kan være 1088 for 1080p).
     out_plane_height: u32,
+    /// Holdes i live så lenge dekoderen bruker skjermkortet.
+    _manager: Option<IMFDXGIDeviceManager>,
+    hardware: bool,
 }
 
 fn pack(a: u32, b: u32) -> u64 {
     ((a as u64) << 32) | b as u64
 }
 
+/// Lager en D3D11-enhet med videostøtte og en DXGI-enhetsbehandler dekoderen kan bruke.
+fn create_d3d_manager() -> Result<IMFDXGIDeviceManager> {
+    unsafe {
+        let levels: [D3D_FEATURE_LEVEL; 4] =
+            [D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0, D3D_FEATURE_LEVEL_10_1, D3D_FEATURE_LEVEL_10_0];
+        let mut device: Option<ID3D11Device> = None;
+        let mut context: Option<ID3D11DeviceContext> = None;
+        D3D11CreateDevice(
+            None,
+            D3D_DRIVER_TYPE_HARDWARE,
+            HMODULE::default(),
+            D3D11_CREATE_DEVICE_VIDEO_SUPPORT | D3D11_CREATE_DEVICE_BGRA_SUPPORT,
+            Some(&levels),
+            D3D11_SDK_VERSION,
+            Some(&mut device),
+            None,
+            Some(&mut context),
+        )?;
+        let device = device.ok_or(windows::core::Error::from(E_NOTIMPL))?;
+        // Dekoderen bruker enheten fra flere tråder.
+        if let Some(mt) = context.and_then(|c| c.cast::<ID3D11Multithread>().ok()) {
+            let _ = mt.SetMultithreadProtected(true);
+        }
+        let mut token = 0u32;
+        let mut manager: Option<IMFDXGIDeviceManager> = None;
+        MFCreateDXGIDeviceManager(&mut token, &mut manager)?;
+        let manager = manager.ok_or(windows::core::Error::from(E_NOTIMPL))?;
+        manager.ResetDevice(&device, token)?;
+        Ok(manager)
+    }
+}
+
 impl Decoder {
-    pub fn new(width: u32, height: u32, fps: u32) -> Result<Self> {
+    /// `hardware`: prøv skjermkortet. Feiler det, returneres feilen (kalleren prøver da uten).
+    pub fn new(width: u32, height: u32, fps: u32, hardware: bool) -> Result<Self> {
         unsafe {
             let mft: IMFTransform = CoCreateInstance(&CLSID_MSH264DecoderMFT, None, CLSCTX_INPROC_SERVER)?;
-            if let Ok(attrs) = mft.GetAttributes() {
-                let _ = attrs.SetUINT32(&CODECAPI_AVLowLatencyMode, 1);
+            let attrs = mft.GetAttributes().ok();
+            if let Some(a) = &attrs {
+                let _ = a.SetUINT32(&CODECAPI_AVLowLatencyMode, 1);
+            }
+
+            let mut manager = None;
+            if hardware {
+                let aware = attrs.as_ref().and_then(|a| a.GetUINT32(&MF_SA_D3D11_AWARE).ok()).unwrap_or(0) != 0;
+                if !aware {
+                    return Err(E_NOTIMPL.into());
+                }
+                let m = create_d3d_manager()?;
+                mft.ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER, m.as_raw() as usize)?;
+                manager = Some(m);
             }
 
             let input = MFCreateMediaType()?;
@@ -36,12 +87,24 @@ impl Decoder {
             input.SetUINT32(&MF_MT_INTERLACE_MODE, MFVideoInterlace_Progressive.0 as u32)?;
             mft.SetInputType(0, &input, 0)?;
 
-            let mut dec = Self { mft, out_width: width, out_height: height, out_stride: width, out_plane_height: height };
+            let mut dec = Self {
+                mft,
+                out_width: width,
+                out_height: height,
+                out_stride: width,
+                out_plane_height: height,
+                _manager: manager,
+                hardware,
+            };
             dec.select_nv12_output()?;
             dec.mft.ProcessMessage(MFT_MESSAGE_NOTIFY_BEGIN_STREAMING, 0)?;
             dec.mft.ProcessMessage(MFT_MESSAGE_NOTIFY_START_OF_STREAM, 0)?;
             Ok(dec)
         }
+    }
+
+    pub fn is_hardware(&self) -> bool {
+        self.hardware
     }
 
     /// Velger NV12 som utformat og leser av bildestørrelse og stride.
@@ -125,6 +188,23 @@ impl Decoder {
 
     fn emit(&self, sample: &IMFSample, on_frame: &mut impl FnMut(&[u8], &[u8], usize, u32, u32)) -> Result<()> {
         unsafe {
+            let buffer = sample.GetBufferByIndex(0)?;
+            // Skjermkort-bilder (og vanlige 2D-buffere) leses direkte med riktig pitch.
+            if let Ok(b2d) = buffer.cast::<IMF2DBuffer>() {
+                let mut scan0 = std::ptr::null_mut();
+                let mut pitch = 0i32;
+                if b2d.Lock2D(&mut scan0, &mut pitch).is_ok() {
+                    if pitch > 0 {
+                        let stride = pitch as usize;
+                        let plane_h = texture_height(&buffer).unwrap_or(self.out_plane_height) as usize;
+                        let y = std::slice::from_raw_parts(scan0, stride * plane_h);
+                        let uv = std::slice::from_raw_parts(scan0.add(stride * plane_h), stride * plane_h / 2);
+                        on_frame(y, uv, stride, self.out_width, self.out_height);
+                    }
+                    b2d.Unlock2D()?;
+                    return Ok(());
+                }
+            }
             let buffer = sample.ConvertToContiguousBuffer()?;
             let mut ptr = std::ptr::null_mut();
             let mut len = 0u32;
@@ -139,6 +219,19 @@ impl Decoder {
             buffer.Unlock()?;
             Ok(())
         }
+    }
+}
+
+/// Høyden på teksturen bak et skjermkort-bilde (UV-planet ligger rett etter så mange rader).
+fn texture_height(buffer: &IMFMediaBuffer) -> Option<u32> {
+    unsafe {
+        let dxgi = buffer.cast::<IMFDXGIBuffer>().ok()?;
+        let mut raw = std::ptr::null_mut();
+        dxgi.GetResource(&ID3D11Texture2D::IID, &mut raw).ok()?;
+        let tex = ID3D11Texture2D::from_raw(raw);
+        let mut desc = D3D11_TEXTURE2D_DESC::default();
+        tex.GetDesc(&mut desc);
+        Some(desc.Height)
     }
 }
 

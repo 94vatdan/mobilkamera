@@ -93,6 +93,9 @@ pub const MAX_PAYLOAD: usize = 8 * 1024 * 1024;
 pub struct Message {
     pub kind: u8,
     pub flags: u8,
+    /// Header-feltet «reservert». For VIDEO fra nyere mobilapper: bildets alder i ms
+    /// da mobilen sendte det (0xFFFF = ukjent). Eldre mobilapper sender 0.
+    pub reserved: u16,
     pub pts_us: i64,
     pub payload: Vec<u8>,
 }
@@ -107,7 +110,8 @@ pub fn read_message(r: &mut impl Read) -> io::Result<Message> {
     let pts_us = i64::from_be_bytes(h[8..16].try_into().unwrap());
     let mut payload = vec![0u8; len];
     r.read_exact(&mut payload)?;
-    Ok(Message { kind: h[0], flags: h[1], pts_us, payload })
+    let reserved = u16::from_be_bytes([h[2], h[3]]);
+    Ok(Message { kind: h[0], flags: h[1], reserved, pts_us, payload })
 }
 
 pub fn write_message(w: &mut impl Write, kind: u8, payload: &[u8]) -> io::Result<()> {

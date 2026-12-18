@@ -8,6 +8,7 @@ import java.net.InetSocketAddress
 import java.net.ServerSocket
 import java.net.Socket
 import java.nio.ByteBuffer
+import android.os.SystemClock
 
 /**
  * Protokollserver (port 27183) for PC-/Mac-appen. Se docs/protokoll.md.
@@ -35,7 +36,22 @@ class ControlServer(
 
         const val HEADER_SIZE = 16
         const val MAX_PAYLOAD = 64 * 1024
+
+        /** Liten sendebuffer: video skal heller kastes enn bli liggende i kø. */
+        const val SEND_BUFFER = 64 * 1024
+        /** Ligger et bilde i kø lenger enn dette, kastes køen og vi hopper til neste nøkkelbilde. */
+        const val MAX_QUEUE_AGE_NS = 100_000_000L
+        /** I header-feltet «reservert»: bildets alder i ms da det ble sendt. Ukjent = 0xFFFF. */
+        const val AGE_UNKNOWN = 0xFFFF
     }
+
+    private class Frame(val flags: Int, val ptsUs: Long, val data: ByteArray, val queuedNs: Long)
+
+    private val lock = Object()
+    private val queue = ArrayDeque<Frame>()
+    private var waitingForKey = false
+    @Volatile var droppedFrames = 0L
+        private set
 
     private var serverSocket: ServerSocket? = null
     @Volatile private var client: Socket? = null
@@ -47,6 +63,34 @@ class ControlServer(
     fun start() {
         running = true
         Thread({ acceptLoop() }, "mobilkamera-control").apply { isDaemon = true }.start()
+        Thread({ senderLoop() }, "mobilkamera-sender").apply {
+            isDaemon = true
+            priority = Thread.MAX_PRIORITY
+        }.start()
+    }
+
+    /** Sender videobilder fra køen, så koderen aldri venter på nettverket. */
+    private fun senderLoop() {
+        while (running) {
+            val f = synchronized(lock) {
+                if (queue.isEmpty()) lock.wait(500)
+                queue.removeFirstOrNull()
+            } ?: continue
+            val age = if (f.flags and FLAG_CONFIG != 0) AGE_UNKNOWN else captureAgeMs(f.ptsUs)
+            send(VIDEO, f.flags, f.ptsUs, f.data, age)
+        }
+    }
+
+    /**
+     * Hvor mange ms siden kameraet tok bildet. Kameraets tidsstempel er enten
+     * elapsedRealtime- eller nanoTime-klokka, avhengig av mobilen; vi bruker den som gir et rimelig svar.
+     */
+    private fun captureAgeMs(ptsUs: Long): Int {
+        if (ptsUs <= 0) return AGE_UNKNOWN
+        val a = SystemClock.elapsedRealtimeNanos() / 1000 - ptsUs
+        val b = System.nanoTime() / 1000 - ptsUs
+        val best = listOf(a, b).filter { it in 0..2_000_000 }.minOrNull() ?: return AGE_UNKNOWN
+        return (best / 1000).toInt().coerceAtMost(AGE_UNKNOWN - 1)
     }
 
     private fun acceptLoop() {
@@ -60,7 +104,7 @@ class ControlServer(
                 val socket = server.accept()
                 client?.let { dropClient(it) } // ny PC-tilkobling erstatter den gamle
                 socket.tcpNoDelay = true
-                socket.sendBufferSize = 512 * 1024
+                socket.sendBufferSize = SEND_BUFFER
                 socket.keepAlive = true
                 client = socket
                 out = BufferedOutputStream(socket.getOutputStream(), 256 * 1024)
@@ -116,19 +160,47 @@ class ControlServer(
     val isStreaming: Boolean get() = streaming && client != null
 
     /** Sender ett videobilde. Kalles fra koderens tråd. */
+    /**
+     * Legger ett videobilde i sendekøen. Kalles fra koderens tråd og venter aldri.
+     * Henger nettet etter, kastes gamle bilder og vi ber om et nytt nøkkelbilde,
+     * så PC-en alltid viser et ferskt bilde i stedet for å ligge stadig mer bak.
+     */
     fun sendVideo(data: ByteArray, isConfig: Boolean, isKey: Boolean, ptsUs: Long) {
         if (!streaming) return
         var flags = 0
         if (isKey) flags = flags or FLAG_KEY
         if (isConfig) flags = flags or FLAG_CONFIG
-        send(VIDEO, flags, ptsUs, data)
+        val now = System.nanoTime()
+        var askForKey = false
+        synchronized(lock) {
+            if (!isConfig) {
+                val oldest = queue.firstOrNull { it.flags and FLAG_CONFIG == 0 }
+                if (oldest != null && now - oldest.queuedNs > MAX_QUEUE_AGE_NS) {
+                    val before = queue.size
+                    queue.removeAll { it.flags and FLAG_CONFIG == 0 }
+                    droppedFrames += before - queue.size
+                    if (!isKey) {
+                        waitingForKey = true
+                        askForKey = true
+                    }
+                }
+                if (isKey) waitingForKey = false
+                if (waitingForKey) {
+                    droppedFrames++
+                    return@synchronized
+                }
+            }
+            queue.addLast(Frame(flags, ptsUs, data, now))
+            lock.notifyAll()
+        }
+        if (askForKey) onKeyFrameRequest()
     }
 
-    private fun send(type: Byte, flags: Int, ptsUs: Long, payload: ByteArray) {
+    private fun send(type: Byte, flags: Int, ptsUs: Long, payload: ByteArray, reserved: Int = 0) {
         val o = out ?: return
         val socket = client ?: return
         val header = ByteBuffer.allocate(HEADER_SIZE)
-            .put(type).put(flags.toByte()).putShort(0).putInt(payload.size).putLong(ptsUs)
+            .put(type).put(flags.toByte()).putShort(reserved.toShort()).putInt(payload.size).putLong(ptsUs)
             .array()
         try {
             synchronized(writeLock) {
@@ -146,6 +218,10 @@ class ControlServer(
         if (client !== socket) return
         client = null
         out = null
+        synchronized(lock) {
+            queue.clear()
+            waitingForKey = false
+        }
         try { socket.close() } catch (_: Exception) {}
         if (streaming) {
             streaming = false
@@ -155,6 +231,7 @@ class ControlServer(
 
     fun stop() {
         running = false
+        synchronized(lock) { lock.notifyAll() }
         client?.let { dropClient(it) }
         try { serverSocket?.close() } catch (_: Exception) {}
     }

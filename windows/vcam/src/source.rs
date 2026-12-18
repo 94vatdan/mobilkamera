@@ -82,7 +82,7 @@ pub fn create_source() -> Result<IMFMediaSourceEx> {
             descriptor: FreeThreaded(stream_desc),
             source: Mutex::new(None),
             state: Mutex::new(StreamState { running: false, shutdown: false, receiver: None, last_seq: 0 }),
-            frames: Arc::new(FrameStore::new(shared::WIDTH, shared::HEIGHT)),
+            frames: Arc::new(FrameStore::new()),
         });
 
         let source = ComObject::new(MediaSource {
@@ -293,19 +293,25 @@ impl MediaStream {
     }
 
     /// Lager ett NV12-bilde av det siste vi har fått fra mobilen.
+    /// Bufferen er allerede utfylt av mottakeren, så her kopieres ingenting.
     fn make_sample(&self) -> Result<IMFSample> {
-        let size = (shared::WIDTH * shared::HEIGHT * 3 / 2) as usize;
         unsafe {
-            let buffer = MFCreateMemoryBuffer(size as u32)?;
-            let mut ptr = std::ptr::null_mut();
-            buffer.Lock(&mut ptr, None, None)?;
-            let out = std::slice::from_raw_parts_mut(ptr, size);
             let last = self.state.lock().unwrap().last_seq;
             // Vent kort på et nytt bilde, ellers gjentas det forrige (bildet fryser aldri appen).
-            let seq = self.frames.copy_latest(last, Duration::from_millis(40), out);
-            buffer.Unlock()?;
-            buffer.SetCurrentLength(size as u32)?;
+            let (buffer, seq) = self.frames.latest(last, Duration::from_millis(40));
             self.state.lock().unwrap().last_seq = seq;
+            let buffer = match buffer {
+                Some(b) => b,
+                None => {
+                    let b = FrameStore::new_buffer(shared::WIDTH, shared::HEIGHT)?;
+                    let size = (shared::WIDTH * shared::HEIGHT * 3 / 2) as usize;
+                    let mut ptr = std::ptr::null_mut();
+                    b.Lock(&mut ptr, None, None)?;
+                    crate::frames::fill_placeholder(std::slice::from_raw_parts_mut(ptr, size), shared::WIDTH, shared::HEIGHT);
+                    b.Unlock()?;
+                    b
+                }
+            };
 
             let sample = MFCreateSample()?;
             sample.AddBuffer(&buffer)?;

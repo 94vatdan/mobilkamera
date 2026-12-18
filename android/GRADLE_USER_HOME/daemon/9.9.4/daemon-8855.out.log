@@ -1,0 +1,295 @@
+2026-12-18T01:57:39.040+0100 [DEBUG] [org.gradle.launcher.daemon.bootstrap.DaemonMain] Assuming the daemon was started with following jvm opts: [-Xmx2g, -Dfile.encoding=UTF-8, -Duser.country=NO, -Duser.language=nb, -Duser.variant]
+2026-12-18T01:57:39.098+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.InetAddresses] Adding IP addresses for network interface en0
+2026-12-18T01:57:39.098+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.InetAddresses] Is this a loopback interface? false
+2026-12-18T01:57:39.098+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.InetAddresses] Adding remote address /172.20.8.2
+2026-12-18T01:57:39.099+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.InetAddresses] Adding IP addresses for network interface lo0
+2026-12-18T01:57:39.099+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.InetAddresses] Is this a loopback interface? true
+2026-12-18T01:57:39.099+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.InetAddresses] Adding loopback address /127.0.0.1
+2026-12-18T01:57:39.120+0100 [INFO] [org.gradle.launcher.daemon.server.Daemon] start() called on daemon - DefaultDaemonContext[uid=3dbf3ca7-edb9-4c02-bacb-a2b2e7cf1ee5,javaHome=/opt/homebrew/Cellar/openjdk/27.0.1.1/libexec/openjdk.jdk/Contents/Home,javaVersion=27,javaVendor=Homebrew,daemonRegistryDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/GRADLE_USER_HOME/daemon,pid=8855,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx2g,-Dfile.encoding=UTF-8,-Duser.country=NO,-Duser.language=nb,-Duser.variant]
+2026-12-18T01:57:39.123+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.TcpIncomingConnector] Listening on [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]].
+2026-12-18T01:57:39.127+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Daemon starting at: Fri Dec 18 01:57:39 CET 2026, with address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:39.127+0100 [INFO] [org.gradle.launcher.daemon.server.DaemonRegistryUpdater] Advertising the daemon address to the clients: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:39.127+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonRegistryUpdater] Advertised daemon context: DefaultDaemonContext[uid=3dbf3ca7-edb9-4c02-bacb-a2b2e7cf1ee5,javaHome=/opt/homebrew/Cellar/openjdk/27.0.1.1/libexec/openjdk.jdk/Contents/Home,javaVersion=27,javaVendor=Homebrew,daemonRegistryDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/GRADLE_USER_HOME/daemon,pid=8855,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx2g,-Dfile.encoding=UTF-8,-Duser.country=NO,-Duser.language=nb,-Duser.variant]
+2026-12-18T01:57:39.127+0100 [DEBUG] [org.gradle.launcher.daemon.registry.PersistentDaemonRegistry] Storing daemon address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]], context: DefaultDaemonContext[uid=3dbf3ca7-edb9-4c02-bacb-a2b2e7cf1ee5,javaHome=/opt/homebrew/Cellar/openjdk/27.0.1.1/libexec/openjdk.jdk/Contents/Home,javaVersion=27,javaVendor=Homebrew,daemonRegistryDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/GRADLE_USER_HOME/daemon,pid=8855,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx2g,-Dfile.encoding=UTF-8,-Duser.country=NO,-Duser.language=nb,-Duser.variant]
+2026-12-18T01:57:39.130+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire exclusive lock on daemon addresses registry.
+2026-12-18T01:57:39.132+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:39.134+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:39.134+0100 [LIFECYCLE] [org.gradle.launcher.daemon.server.Daemon] Daemon server started.
+2026-12-18T01:57:39.138+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] stopOnExpiration() called on daemon
+2026-12-18T01:57:39.138+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] awaitExpiration() called on daemon
+2026-12-18T01:57:39.139+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon is running. Sleeping until state changes.
+2026-12-18T01:57:39.146+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.TcpIncomingConnector] Accepted connection from /127.0.0.1:59149 to /127.0.0.1:59148.
+2026-12-18T01:57:39.156+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 39: received class org.gradle.launcher.daemon.protocol.Build
+2026-12-18T01:57:39.156+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultDaemonConnection] thread 39: Received non-IO message from client: Build{id=58fc776f-5de3-460b-be9c-60c232aa753e, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}
+2026-12-18T01:57:39.157+0100 [INFO] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Received command: Build{id=58fc776f-5de3-460b-be9c-60c232aa753e, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}.
+2026-12-18T01:57:39.157+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Starting executing command: Build{id=58fc776f-5de3-460b-be9c-60c232aa753e, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android} with connection: socket connection from /127.0.0.1:59148 to /127.0.0.1:59149.
+2026-12-18T01:57:39.158+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Command execution: started DaemonCommandExecution[command = Build{id=58fc776f-5de3-460b-be9c-60c232aa753e, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}, connection = DefaultDaemonConnection: socket connection from /127.0.0.1:59148 to /127.0.0.1:59149] after 6.0E-4 minutes of idle
+2026-12-18T01:57:39.158+0100 [INFO] [org.gradle.launcher.daemon.server.DaemonRegistryUpdater] Marking the daemon as busy, address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:39.158+0100 [DEBUG] [org.gradle.launcher.daemon.registry.PersistentDaemonRegistry] Marking busy by address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:39.158+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire exclusive lock on daemon addresses registry.
+2026-12-18T01:57:39.159+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:39.160+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:39.160+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] resetting idle timer
+2026-12-18T01:57:39.160+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon is running. Sleeping until state changes.
+2026-12-18T01:57:39.160+0100 [INFO] [org.gradle.launcher.daemon.server.exec.StartBuildOrRespondWithBusy] Daemon is about to start building Build{id=58fc776f-5de3-460b-be9c-60c232aa753e, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}. Dispatching build started information...
+2026-12-18T01:57:39.160+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 41: dispatching org.gradle.launcher.daemon.protocol.BuildStarted@a1c2cb6
+2026-12-18T01:57:39.161+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.LogToClient] About to start relaying all logs to the client via the connection.
+2026-12-18T01:57:39.161+0100 [INFO] [org.gradle.launcher.daemon.server.exec.LogToClient] The client will now receive all logging from the daemon (pid: 8855). The daemon log file: /Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/GRADLE_USER_HOME/daemon/9.9.4/daemon-8855.out.log
+2026-12-18T01:57:39.161+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ApplyClientEnvironmentVariables] Configuring env variables: [PATH, TMPPREFIX, NO_PROXY, grpc_proxy, CLOUDSDK_PROXY_PORT, GIT_CONFIG_SYSTEM, CLAUDE_CODE_DISABLE_TERMINAL_TITLE, COREPACK_ENABLE_AUTO_PIN, DISABLE_V8_COMPILE_CACHE, CLAUDE_AGENT_SDK_MCP_NO_PREFIX, API_TIMEOUT_MS, PWD, RSYNC_PROXY, FTP_PROXY, CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS, DISABLE_MICROCOMPACT, CLAUDE_EFFORT, NoDefaultCurrentDirectoryInExePath, ALL_PROXY, CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH, CLAUDE_CODE_DESKTOP_APP_VERSION, XPC_FLAGS, BUN_ENABLE_CRASH_REPORTING, USE_LOCAL_OAUTH, ANTHROPIC_BASE_URL, SHLVL, CLOUDSDK_PROXY_PASSWORD, MallocNanoZone, JAVA_HOME, GIT_EDITOR, HTTP_PROXY, COMMAND_MODE, CLOUDSDK_PROXY_TYPE, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_TMPDIR, GRADLE_USER_HOME, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_SESSION_ID, JAVA_TOOL_OPTIONS, HTTPS_PROXY, CLAUDE_CODE_SESSION_ATTENDED, CLAUDE_CODE_ACCOUNT_UUID, CLAUDE_CODE_EXECPATH, no_proxy, CLAUDE_PID, CLAUDE_CODE_SIMPLE, SRT_SSH_PROXY_COMMAND, NODE_USE_SYSTEM_CA, MCP_CONNECTION_NONBLOCKING, DOCKER_HTTP_PROXY, PYTHONDONTWRITEBYTECODE, OSLogRateLimit, CLOUDSDK_PROXY_ADDRESS, CLAUDE_CODE_HOST_SHORT_SCRATCHPAD, CLAUDE_CODE_DISABLE_CRON, GRPC_PROXY, CLAUDE_CODE_STARTUP_FAILURE_RESULTS, https_proxy, CLAUDE_CODE_ORGANIZATION_UUID, CLAUDE_CODE_ENTRYPOINT, CLAUDECODE, LOGNAME, CLAUDE_CODE_EAGER_FLUSH, USE_STAGING_OAUTH, CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES, SANDBOX_RUNTIME, SHELL, CLAUDE_CODE_CHILD_NOTES_DIR, CLOUDSDK_PROXY_USERNAME, MCP_SERVER_CONNECTION_BATCH_SIZE, AI_AGENT, TMPDIR, CLAUDE_CODE_TERMINAL_MCP_TOOLS, CLAUDE_CODE_TMPDIR, __CF_USER_TEXT_ENCODING, CLAUDE_CODE_REPORT_FINDINGS, CLAUDE_CODE_DESKTOP_REQUEST_CARD, CLAUDE_CODE_USER_EMAIL, CLAUDE_CODE_EMIT_STARTUP_TIMING, ftp_proxy, NODE_DISABLE_COMPILE_CACHE, all_proxy, XPC_SERVICE_NAME, CLAUDE_CODE_CHILD_SESSION, __CFBundleIdentifier, http_proxy, DOCKER_HTTPS_PROXY, CLAUDE_CODE_MESSAGING_SOCKET, USER, GIT_CONFIG_PARAMETERS, CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL, CLAUDE_CODE_HOST_SHORT_TEMP_DIRS, CLAUDE_AGENT_SDK_VERSION, CLAUDE_CODE_HOST_SESSION_ID, SSH_AUTH_SOCK, CLAUDE_PREVIEW_CLASSIFIER_FLOOR, DISABLE_AUTOUPDATER, CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING, HOME, GIT_SSH_COMMAND]
+2026-12-18T01:57:39.170+0100 [INFO] [org.gradle.launcher.daemon.server.exec.LogAndCheckHealth] Starting build in new daemon [memory: 2 GiB]
+2026-12-18T01:57:39.173+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] The daemon has started executing the build.
+2026-12-18T01:57:39.173+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] Executing build with daemon context: DefaultDaemonContext[uid=3dbf3ca7-edb9-4c02-bacb-a2b2e7cf1ee5,javaHome=/opt/homebrew/Cellar/openjdk/27.0.1.1/libexec/openjdk.jdk/Contents/Home,javaVersion=27,javaVendor=Homebrew,daemonRegistryDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/GRADLE_USER_HOME/daemon,pid=8855,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx2g,-Dfile.encoding=UTF-8,-Duser.country=NO,-Duser.language=nb,-Duser.variant]
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/build.gradle.kts' line: 1
+
+* What went wrong:
+Plugin [id: 'com.android.application', version: '9.5.3', apply: false] was not found in any of the following sources:
+
+- Gradle Core Plugins (plugin is not in 'org.gradle' namespace)
+- Included Builds (No included builds contain this plugin)
+- Plugin Repositories (could not resolve plugin artifact 'com.android.application:com.android.application.gradle.plugin:9.5.3')
+  Searched in the following repositories:
+    Google
+    MavenRepo
+    Gradle Central Plugin Repository
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 5s
+2026-12-18T01:57:43.836+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] The daemon has finished executing the build.
+2026-12-18T01:57:43.848+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon is running. Sleeping until state changes.
+2026-12-18T01:57:43.848+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Command execution: finished waiting for DaemonCommandExecution[command = Build{id=58fc776f-5de3-460b-be9c-60c232aa753e, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}, connection = DefaultDaemonConnection: socket connection from /127.0.0.1:59148 to /127.0.0.1:59149]. Result org.gradle.launcher.daemon.server.DaemonStateCoordinator@438cced3 with state Busy
+2026-12-18T01:57:43.849+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Command execution: completed DaemonCommandExecution[command = Build{id=58fc776f-5de3-460b-be9c-60c232aa753e, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}, connection = DefaultDaemonConnection: socket connection from /127.0.0.1:59148 to /127.0.0.1:59149]
+2026-12-18T01:57:43.849+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] resetting idle timer
+2026-12-18T01:57:43.849+0100 [INFO] [org.gradle.launcher.daemon.server.DaemonRegistryUpdater] Marking the daemon as idle, address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:43.849+0100 [DEBUG] [org.gradle.launcher.daemon.registry.PersistentDaemonRegistry] Marking busy by address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:43.849+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire exclusive lock on daemon addresses registry.
+2026-12-18T01:57:43.849+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:43.850+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:43.850+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon is running. Sleeping until state changes.
+2026-12-18T01:57:43.850+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ReturnResult] Daemon is dispatching the build result: Success[value=org.gradle.launcher.exec.BuildActionResult@2b3edd33]
+2026-12-18T01:57:43.851+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 38: dispatching Success[value=org.gradle.launcher.exec.BuildActionResult@2b3edd33]
+2026-12-18T01:57:43.853+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.CleanUpVirtualFileSystemAfterBuild] Cleaning virtual file system after build finished
+2026-12-18T01:57:43.853+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Finishing executing command: Build{id=58fc776f-5de3-460b-be9c-60c232aa753e, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 39: received class org.gradle.launcher.daemon.protocol.CloseInput
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultDaemonConnection] thread 39: Received IO message from client: org.gradle.launcher.daemon.protocol.CloseInput@ecb200a
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 39: received class org.gradle.launcher.daemon.protocol.Finished
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultDaemonConnection] thread 39: Received non-IO message from client: org.gradle.launcher.daemon.protocol.Finished@4fc5a763
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Received finished message: org.gradle.launcher.daemon.protocol.Finished@4fc5a763
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.SocketConnection] Discarding EOFException: java.io.EOFException
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 39: received null
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultDaemonConnection] thread 39: Received end-of-input from client.
+2026-12-18T01:57:43.864+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 38: stopping connection
+2026-12-18T01:57:43.865+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 38: stopping connection
+2026-12-18T01:57:48.109+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.TcpIncomingConnector] Accepted connection from /127.0.0.1:59150 to /127.0.0.1:59148.
+2026-12-18T01:57:48.117+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 65: received class org.gradle.launcher.daemon.protocol.Build
+2026-12-18T01:57:48.117+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultDaemonConnection] thread 65: Received non-IO message from client: Build{id=804b730e-9bce-4dbb-9789-c9058b325e83, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}
+2026-12-18T01:57:48.117+0100 [INFO] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Received command: Build{id=804b730e-9bce-4dbb-9789-c9058b325e83, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}.
+2026-12-18T01:57:48.117+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Starting executing command: Build{id=804b730e-9bce-4dbb-9789-c9058b325e83, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android} with connection: socket connection from /127.0.0.1:59148 to /127.0.0.1:59150.
+2026-12-18T01:57:48.117+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Command execution: started DaemonCommandExecution[command = Build{id=804b730e-9bce-4dbb-9789-c9058b325e83, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}, connection = DefaultDaemonConnection: socket connection from /127.0.0.1:59148 to /127.0.0.1:59150] after 0.07113333333333333 minutes of idle
+2026-12-18T01:57:48.118+0100 [INFO] [org.gradle.launcher.daemon.server.DaemonRegistryUpdater] Marking the daemon as busy, address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:48.118+0100 [DEBUG] [org.gradle.launcher.daemon.registry.PersistentDaemonRegistry] Marking busy by address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:48.118+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire exclusive lock on daemon addresses registry.
+2026-12-18T01:57:48.118+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:48.119+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:48.119+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] resetting idle timer
+2026-12-18T01:57:48.119+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon is running. Sleeping until state changes.
+2026-12-18T01:57:48.119+0100 [INFO] [org.gradle.launcher.daemon.server.exec.StartBuildOrRespondWithBusy] Daemon is about to start building Build{id=804b730e-9bce-4dbb-9789-c9058b325e83, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}. Dispatching build started information...
+2026-12-18T01:57:48.119+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 41: dispatching org.gradle.launcher.daemon.protocol.BuildStarted@5e002d35
+2026-12-18T01:57:48.120+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.LogToClient] About to start relaying all logs to the client via the connection.
+2026-12-18T01:57:48.120+0100 [INFO] [org.gradle.launcher.daemon.server.exec.LogToClient] The client will now receive all logging from the daemon (pid: 8855). The daemon log file: /Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/GRADLE_USER_HOME/daemon/9.9.4/daemon-8855.out.log
+2026-12-18T01:57:48.120+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ApplyClientEnvironmentVariables] Configuring env variables: [PATH, TMPPREFIX, NO_PROXY, grpc_proxy, CLOUDSDK_PROXY_PORT, GIT_CONFIG_SYSTEM, CLAUDE_CODE_DISABLE_TERMINAL_TITLE, COREPACK_ENABLE_AUTO_PIN, DISABLE_V8_COMPILE_CACHE, CLAUDE_AGENT_SDK_MCP_NO_PREFIX, API_TIMEOUT_MS, PWD, RSYNC_PROXY, FTP_PROXY, CLAUDE_CODE_STARTER_READS_FOLDER_SETTINGS, DISABLE_MICROCOMPACT, CLAUDE_EFFORT, NoDefaultCurrentDirectoryInExePath, ALL_PROXY, CLAUDE_CODE_SDK_HAS_HOST_AUTH_REFRESH, CLAUDE_CODE_DESKTOP_APP_VERSION, XPC_FLAGS, BUN_ENABLE_CRASH_REPORTING, USE_LOCAL_OAUTH, ANTHROPIC_BASE_URL, SHLVL, CLOUDSDK_PROXY_PASSWORD, MallocNanoZone, JAVA_HOME, GIT_EDITOR, HTTP_PROXY, COMMAND_MODE, CLOUDSDK_PROXY_TYPE, CLAUDE_CODE_MESSAGING_TOKEN, CLAUDE_TMPDIR, GRADLE_USER_HOME, ANTHROPIC_AUTH_TOKEN, CLAUDE_CODE_SESSION_ID, JAVA_TOOL_OPTIONS, HTTPS_PROXY, CLAUDE_CODE_SESSION_ATTENDED, CLAUDE_CODE_ACCOUNT_UUID, CLAUDE_CODE_EXECPATH, no_proxy, CLAUDE_PID, CLAUDE_CODE_SIMPLE, SRT_SSH_PROXY_COMMAND, NODE_USE_SYSTEM_CA, MCP_CONNECTION_NONBLOCKING, DOCKER_HTTP_PROXY, PYTHONDONTWRITEBYTECODE, OSLogRateLimit, CLOUDSDK_PROXY_ADDRESS, CLAUDE_CODE_HOST_SHORT_SCRATCHPAD, CLAUDE_CODE_DISABLE_CRON, GRPC_PROXY, CLAUDE_CODE_STARTUP_FAILURE_RESULTS, https_proxy, CLAUDE_CODE_ORGANIZATION_UUID, CLAUDE_CODE_ENTRYPOINT, CLAUDECODE, LOGNAME, CLAUDE_CODE_EAGER_FLUSH, USE_STAGING_OAUTH, CLAUDE_CODE_EMIT_TOOL_USE_SUMMARIES, SANDBOX_RUNTIME, SHELL, CLAUDE_CODE_CHILD_NOTES_DIR, CLOUDSDK_PROXY_USERNAME, MCP_SERVER_CONNECTION_BATCH_SIZE, AI_AGENT, TMPDIR, CLAUDE_CODE_TERMINAL_MCP_TOOLS, CLAUDE_CODE_TMPDIR, __CF_USER_TEXT_ENCODING, CLAUDE_CODE_REPORT_FINDINGS, CLAUDE_CODE_DESKTOP_REQUEST_CARD, CLAUDE_CODE_USER_EMAIL, CLAUDE_CODE_EMIT_STARTUP_TIMING, ftp_proxy, NODE_DISABLE_COMPILE_CACHE, all_proxy, XPC_SERVICE_NAME, CLAUDE_CODE_CHILD_SESSION, __CFBundleIdentifier, http_proxy, DOCKER_HTTPS_PROXY, CLAUDE_CODE_MESSAGING_SOCKET, USER, GIT_CONFIG_PARAMETERS, CLAUDE_CODE_ENABLE_ASK_USER_QUESTION_TOOL, CLAUDE_CODE_HOST_SHORT_TEMP_DIRS, CLAUDE_AGENT_SDK_VERSION, CLAUDE_CODE_HOST_SESSION_ID, SSH_AUTH_SOCK, CLAUDE_PREVIEW_CLASSIFIER_FLOOR, DISABLE_AUTOUPDATER, CLAUDE_CODE_ENABLE_SDK_FILE_CHECKPOINTING, HOME, GIT_SSH_COMMAND]
+2026-12-18T01:57:48.122+0100 [INFO] [org.gradle.launcher.daemon.server.exec.LogAndCheckHealth] Starting 2nd build in daemon [uptime: 9.053 secs, performance: 99%, GC rate: 0.00/s, heap usage: 1% of 2 GiB]
+2026-12-18T01:57:48.122+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] The daemon has started executing the build.
+2026-12-18T01:57:48.122+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] Executing build with daemon context: DefaultDaemonContext[uid=3dbf3ca7-edb9-4c02-bacb-a2b2e7cf1ee5,javaHome=/opt/homebrew/Cellar/openjdk/27.0.1.1/libexec/openjdk.jdk/Contents/Home,javaVersion=27,javaVendor=Homebrew,daemonRegistryDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/GRADLE_USER_HOME/daemon,pid=8855,idleTimeout=10800000,priority=NORMAL,applyInstrumentationAgent=true,nativeServicesMode=ENABLED,daemonOpts=-Xmx2g,-Dfile.encoding=UTF-8,-Duser.country=NO,-Duser.language=nb,-Duser.variant]
+
+FAILURE: Build failed with an exception.
+
+* Where:
+Build file '/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android/build.gradle.kts' line: 1
+
+* What went wrong:
+Plugin [id: 'com.android.application', version: '9.5.3', apply: false] was not found in any of the following sources:
+
+- Gradle Core Plugins (plugin is not in 'org.gradle' namespace)
+- Included Builds (No included builds contain this plugin)
+- Plugin Repositories (could not resolve plugin artifact 'com.android.application:com.android.application.gradle.plugin:9.5.3')
+  Searched in the following repositories:
+    Google
+    MavenRepo
+    Gradle Central Plugin Repository
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 478ms
+2026-12-18T01:57:48.339+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] The daemon has finished executing the build.
+2026-12-18T01:57:48.346+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Command execution: finished waiting for DaemonCommandExecution[command = Build{id=804b730e-9bce-4dbb-9789-c9058b325e83, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}, connection = DefaultDaemonConnection: socket connection from /127.0.0.1:59148 to /127.0.0.1:59150]. Result org.gradle.launcher.daemon.server.DaemonStateCoordinator@438cced3 with state Busy
+2026-12-18T01:57:48.346+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Command execution: completed DaemonCommandExecution[command = Build{id=804b730e-9bce-4dbb-9789-c9058b325e83, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}, connection = DefaultDaemonConnection: socket connection from /127.0.0.1:59148 to /127.0.0.1:59150]
+2026-12-18T01:57:48.346+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] resetting idle timer
+2026-12-18T01:57:48.347+0100 [INFO] [org.gradle.launcher.daemon.server.DaemonRegistryUpdater] Marking the daemon as idle, address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:48.347+0100 [DEBUG] [org.gradle.launcher.daemon.registry.PersistentDaemonRegistry] Marking busy by address: [243c34bb-e0fa-4098-a783-7fa722c86124 port:59148, addresses:[localhost/127.0.0.1]]
+2026-12-18T01:57:48.347+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire exclusive lock on daemon addresses registry.
+2026-12-18T01:57:48.347+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:48.348+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:48.348+0100 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon is running. Sleeping until state changes.
+2026-12-18T01:57:48.348+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.ReturnResult] Daemon is dispatching the build result: Success[value=org.gradle.launcher.exec.BuildActionResult@4f10b5c7]
+2026-12-18T01:57:48.348+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 38: dispatching Success[value=org.gradle.launcher.exec.BuildActionResult@4f10b5c7]
+2026-12-18T01:57:48.348+0100 [DEBUG] [org.gradle.launcher.daemon.server.exec.CleanUpVirtualFileSystemAfterBuild] Cleaning virtual file system after build finished
+2026-12-18T01:57:48.348+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Finishing executing command: Build{id=804b730e-9bce-4dbb-9789-c9058b325e83, currentDir=/Users/94vatdan/Library/Application Support/Claude/scratch-workspaces/7186666e-ed5a-48d8-9b3a-036be40f8f13/7dd1f1ed-7c02-4f80-814a-08b2b3ca8834/scratch-2026-12-17-7b3072/mobilkamera/android}
+2026-12-18T01:57:48.360+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 65: received class org.gradle.launcher.daemon.protocol.CloseInput
+2026-12-18T01:57:48.360+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultDaemonConnection] thread 65: Received IO message from client: org.gradle.launcher.daemon.protocol.CloseInput@9aaafa
+2026-12-18T01:57:48.361+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 65: received class org.gradle.launcher.daemon.protocol.Finished
+2026-12-18T01:57:48.361+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultDaemonConnection] thread 65: Received non-IO message from client: org.gradle.launcher.daemon.protocol.Finished@e5d5499
+2026-12-18T01:57:48.361+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultIncomingConnectionHandler] Received finished message: org.gradle.launcher.daemon.protocol.Finished@e5d5499
+2026-12-18T01:57:48.361+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 38: stopping connection
+2026-12-18T01:57:48.361+0100 [DEBUG] [org.gradle.internal.remote.internal.inet.SocketConnection] Discarding EOFException: java.io.EOFException
+2026-12-18T01:57:48.361+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 65: received null
+2026-12-18T01:57:48.361+0100 [DEBUG] [org.gradle.launcher.daemon.server.DefaultDaemonConnection] thread 65: Received end-of-input from client.
+2026-12-18T01:57:48.361+0100 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 38: stopping connection
+2026-12-18T01:57:49.144+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:57:49.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:57:49.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:49.148+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:49.151+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:57:49.151+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:49.152+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:49.158+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:57:59.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:57:59.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:57:59.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:59.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:59.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:57:59.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:57:59.148+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:57:59.149+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:58:09.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:58:09.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:09.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:09.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:09.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:09.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:09.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:09.147+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:58:19.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:58:19.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:19.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:19.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:19.148+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:19.148+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:19.148+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:19.149+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:58:29.139+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:58:29.141+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:29.141+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:29.143+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:29.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:29.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:29.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:29.145+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:58:39.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:58:39.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:39.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:39.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:39.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:39.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:39.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:39.148+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:58:49.141+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:58:49.142+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:49.143+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:49.143+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:49.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:49.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:49.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:49.145+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:58:59.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:58:59.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:59.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:59.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:59.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:58:59.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:58:59.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:58:59.146+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:59:09.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:59:09.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:09.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:09.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:09.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:09.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:09.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:09.147+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:59:19.141+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:59:19.142+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:19.143+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:19.143+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:19.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:19.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:19.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:19.146+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:59:29.141+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:59:29.142+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:29.142+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:29.143+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:29.143+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:29.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:29.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:29.144+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:59:39.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:59:39.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:39.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:39.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:39.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:39.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:39.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:39.147+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:59:49.144+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:59:49.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:49.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:49.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:49.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:49.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:49.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:49.147+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T01:59:59.140+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T01:59:59.141+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:59.141+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:59.142+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:59.142+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T01:59:59.142+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T01:59:59.142+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T01:59:59.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T02:00:09.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T02:00:09.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T02:00:09.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T02:00:09.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T02:00:09.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T02:00:09.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T02:00:09.144+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T02:00:09.145+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T02:00:19.144+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T02:00:19.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T02:00:19.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T02:00:19.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T02:00:19.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T02:00:19.148+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T02:00:19.148+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T02:00:19.149+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.
+2026-12-18T02:00:29.143+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Starting periodic daemon health check.
+2026-12-18T02:00:29.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T02:00:29.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T02:00:29.145+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T02:00:29.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire shared lock on daemon addresses registry.
+2026-12-18T02:00:29.146+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-18T02:00:29.147+0100 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-18T02:00:29.147+0100 [DEBUG] [org.gradle.launcher.daemon.server.Daemon] Finished periodic daemon health check.

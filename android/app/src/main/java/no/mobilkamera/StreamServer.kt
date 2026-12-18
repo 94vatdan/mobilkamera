@@ -43,7 +43,7 @@ class StreamServer(
                     continue
                 }
                 socket.tcpNoDelay = true
-                socket.sendBufferSize = 512 * 1024
+                socket.sendBufferSize = 64 * 1024
                 client = socket
                 out = BufferedOutputStream(socket.getOutputStream(), 256 * 1024)
                 onConnected(socket.inetAddress.hostAddress ?: "?")

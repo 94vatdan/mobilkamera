@@ -27,7 +27,7 @@ Hver melding: en header på 16 byte og deretter data.
 |---|---|---|
 | type | 1 byte | se tabellen under |
 | flagg | 1 byte | bit 0 = nøkkelbilde, bit 1 = config (SPS/PPS/VPS) |
-| reservert | 2 byte | 0 |
+| reservert | 2 byte | 0. I `VIDEO` fra mobilapp 0.2.6+: bildets alder i ms da det ble sendt (`0xFFFF` = ukjent) |
 | lengde | 4 byte (big endian) | antall byte data |
 | pts | 8 byte (big endian) | tidsstempel i mikrosekunder |
 
@@ -47,7 +47,7 @@ Hver melding: en header på 16 byte og deretter data.
 | `0x04 VIDEO` | mobil → PC | én tilgangsenhet (Annex-B NAL-er), bare når video går over TCP |
 | `0x05 SET` | begge | endre én innstilling (nøkkel + verdi). Sendes fra den siden der brukeren endret noe, og bekreftes tilbake, så mobil og PC viser det samme |
 | `0x06 KEYFRAME` | PC → mobil | be om nytt nøkkelbilde |
-| `0x07 PING` | begge | holder forbindelsen i live, måler forsinkelse |
+| `0x07 PING` | begge | holder forbindelsen i live, måler forsinkelse. Mottakeren sender innholdet uendret tilbake. PC-en sender `MKP1` + egen tid (u64 µs) hvert sekund og måler tur-retur |
 | `0x08 STATS` | PC → mobil | pakketap, forsinkelse og mottatt bitrate, hvert sekund. Mobilen bruker dette til automatisk bitrate |
 | `0x09 PROFILE` | begge | bytt til en lagret profil (Spill, Høy kvalitet osv.) |
 
@@ -56,3 +56,10 @@ Hver melding: en header på 16 byte og deretter data.
 - PC-en viser bare det nyeste bildet. Ligger den etter, hopper den over gamle bilder frem til neste nøkkelbilde, så forsinkelsen aldri bygger seg opp.
 - Nøkkelbilde hvert 2. sekund, ellers bare når PC-en ber om det.
 - **Automatisk bitrate:** Ved over 2 % tap eller økende forsinkelse går bitraten ned 20 %. Etter 5 stabile sekunder går den opp 10 %, men aldri over det brukeren har valgt som maks.
+
+## Ferske bilder framfor alle bilder
+
+Mobilen sender fra en egen tråd med liten sendebuffer (64 KB). Har et bilde ligget i kø
+mer enn 100 ms, kastes køen, mobilen ber koderen om et nøkkelbilde, og bildene fram til
+det kastes også. PC-en viser da siste gode bilde et øyeblikk og hopper så rett til nåtid,
+i stedet for å ligge stadig lenger bak.
