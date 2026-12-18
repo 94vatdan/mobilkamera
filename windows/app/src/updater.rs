@@ -92,6 +92,16 @@ pub fn check_and_install(status: &impl Fn(String)) -> Result<bool, String> {
     for (new, target) in &downloaded {
         replace_file(new, target)?;
     }
+    if release.files.iter().any(|f| f.name == "mobilkamera_vcam.dll") {
+        // Kameratjenesten har den gamle DLL-en lastet. En kopi med versjonsnavn
+        // og en peker gjør at den sender videre til den nye neste gang kameraet åpnes.
+        let versioned = format!("mobilkamera_vcam-{}.dll", release.version);
+        std::fs::copy(dir.join("mobilkamera_vcam.dll"), dir.join(&versioned))
+            .map_err(|e| format!("kopier {versioned}: {e}"))?;
+        let tmp = dir.join("vcam-current.txt.new");
+        std::fs::write(&tmp, &versioned).map_err(|e| format!("skriv peker: {e}"))?;
+        replace_file(&tmp, &dir.join("vcam-current.txt"))?;
+    }
     shared::log("app", &format!("Oppdatert til {}", release.version));
     Ok(true)
 }
@@ -127,10 +137,15 @@ fn replace_file(new: &Path, target: &Path) -> Result<(), String> {
 
 /// Rydder bort gamle versjoner som ikke lenger er i bruk.
 fn cleanup_old_files() {
+    let current = std::fs::read_to_string(shared::app_dir().join("vcam-current.txt")).ok().map(|s| s.trim().to_string());
     if let Ok(entries) = std::fs::read_dir(shared::app_dir()) {
         for e in entries.flatten() {
             let name = e.file_name().to_string_lossy().into_owned();
             if name.contains(".old-") || name.ends_with(".new") {
+                let _ = std::fs::remove_file(e.path());
+            }
+            // Gamle versjonerte kamera-DLL-er (feiler stille hvis kameratjenesten fortsatt har dem lastet).
+            if name.starts_with("mobilkamera_vcam-") && name.ends_with(".dll") && Some(name.as_str()) != current.as_deref() {
                 let _ = std::fs::remove_file(e.path());
             }
         }

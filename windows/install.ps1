@@ -31,6 +31,8 @@ Start-Sleep -Milliseconds 500
 
 Write-Host "Kopierer filer til $AppDir …"
 New-Item -ItemType Directory -Force -Path $AppDir | Out-Null
+# En ny installasjon bruker DLL-en den legger inn, ikke en tidligere oppdatert versjon.
+Remove-Item -ErrorAction SilentlyContinue (Join-Path $AppDir 'vcam-current.txt')
 Copy-Item -Force (Join-Path $PSScriptRoot 'mobilkamera.exe') $Exe
 Copy-Item -Force (Join-Path $PSScriptRoot 'mobilkamera_vcam.dll') $Dll
 

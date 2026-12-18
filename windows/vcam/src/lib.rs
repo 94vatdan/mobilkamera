@@ -55,8 +55,54 @@ pub unsafe extern "system" fn DllGetClassObject(rclsid: *const GUID, riid: *cons
         if *rclsid != CLSID_MOBILKAMERA {
             return CLASS_E_CLASSNOTAVAILABLE;
         }
+        // Windows' kameratjeneste holder DLL-en lastet til PC-en starter på nytt.
+        // Har oppdateringen lagt inn en nyere versjon, sender vi videre til den,
+        // så nye versjoner virker uten omstart.
+        if let Some(newer) = newer_version() {
+            return newer(rclsid, riid, ppv);
+        }
         let factory: IClassFactory = Factory.into();
         factory.query(riid, ppv)
+    }
+}
+
+type GetClassObjectFn = unsafe extern "system" fn(*const GUID, *const GUID, *mut *mut c_void) -> HRESULT;
+
+/// Filnavnet denne DLL-en har når den er lagt inn som en bestemt versjon.
+fn own_versioned_name() -> String {
+    format!("mobilkamera_vcam-{}.dll", env!("CARGO_PKG_VERSION"))
+}
+
+/// Leser `vcam-current.txt` (skrevet av oppdateringen). Peker den på en annen versjon
+/// enn denne, lastes den og dens `DllGetClassObject` returneres.
+fn newer_version() -> Option<GetClassObjectFn> {
+    use std::os::windows::ffi::OsStrExt;
+    use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
+    use windows::core::{PCWSTR, s};
+
+    let dir = mobilkamera_shared::app_dir();
+    let name = std::fs::read_to_string(dir.join("vcam-current.txt")).ok()?;
+    let name = name.trim();
+    if name == own_versioned_name() {
+        return None;
+    }
+    // Bare våre egne filer i app-mappen, aldri en vilkårlig sti.
+    let version = name.strip_prefix("mobilkamera_vcam-")?.strip_suffix(".dll")?;
+    if version.is_empty() || !version.chars().all(|c| c.is_ascii_digit() || c == '.') {
+        return None;
+    }
+    let path = dir.join(name);
+    if !path.is_file() {
+        return None;
+    }
+    let wide: Vec<u16> = path.as_os_str().encode_wide().chain(Some(0)).collect();
+    unsafe {
+        let module = LoadLibraryW(PCWSTR(wide.as_ptr()))
+            .inspect_err(|e| log(&format!("Kunne ikke laste {name}: {e}")))
+            .ok()?;
+        let f = GetProcAddress(module, s!("DllGetClassObject"))?;
+        log(&format!("Bruker nyere kameraversjon {version}"));
+        Some(std::mem::transmute::<unsafe extern "system" fn() -> isize, GetClassObjectFn>(f))
     }
 }
 
