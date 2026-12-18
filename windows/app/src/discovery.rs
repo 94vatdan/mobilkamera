@@ -158,22 +158,63 @@ fn local_ipv4() -> Option<Ipv4Addr> {
     }
 }
 
-/// Prøver alle 254 adressene i PC-ens /24-nett på mobilens kontrollport.
+/// Nettmaske-lengden (f.eks. 22) Windows har for denne adressen.
+fn prefix_len(ip: Ipv4Addr) -> Option<u8> {
+    use windows::Win32::NetworkManagement::IpHelper::*;
+    use windows::Win32::Networking::WinSock::{AF_INET, SOCKADDR_IN};
+    unsafe {
+        let mut size: u32 = 32 * 1024;
+        let mut buf = vec![0u8; size as usize];
+        let flags = GAA_FLAG_SKIP_ANYCAST | GAA_FLAG_SKIP_MULTICAST | GAA_FLAG_SKIP_DNS_SERVER;
+        let mut ret = GetAdaptersAddresses(AF_INET.0 as u32, flags, None, Some(buf.as_mut_ptr() as *mut _), &mut size);
+        if ret == 111 {
+            // ERROR_BUFFER_OVERFLOW
+            buf = vec![0u8; size as usize];
+            ret = GetAdaptersAddresses(AF_INET.0 as u32, flags, None, Some(buf.as_mut_ptr() as *mut _), &mut size);
+        }
+        if ret != 0 {
+            return None;
+        }
+        let mut a = buf.as_ptr() as *const IP_ADAPTER_ADDRESSES_LH;
+        while !a.is_null() {
+            let mut u = (*a).FirstUnicastAddress;
+            while !u.is_null() {
+                let sa = (*u).Address.lpSockaddr;
+                if !sa.is_null() && (*sa).sa_family == AF_INET {
+                    let sin = &*(sa as *const SOCKADDR_IN);
+                    if Ipv4Addr::from(u32::from_be(sin.sin_addr.S_un.S_addr)) == ip {
+                        return Some((*u).OnLinkPrefixLength);
+                    }
+                }
+                u = (*u).Next;
+            }
+            a = (*a).Next;
+        }
+        None
+    }
+}
+
+/// Prøver alle adressene i PC-ens lokale nett (maks 4094) på mobilens kontrollport.
 /// Godtar bare noe som svarer med Mobilkamera-HELLO.
 fn scan_subnet() -> Vec<Phone> {
     let Some(me) = local_ipv4() else { return Vec::new() };
-    let [a, b, c, mine] = me.octets();
+    let prefix = prefix_len(me).unwrap_or(24).clamp(20, 30) as u32;
+    let mask = u32::MAX << (32 - prefix);
+    let me_n = u32::from(me);
+    let net = me_n & mask;
+    let bcast = net | !mask;
     let found = std::sync::Arc::new(Mutex::new(Vec::new()));
-    let hosts: Vec<u8> = (1..=254u8).filter(|&h| h != mine).collect();
+    let hosts: Vec<Ipv4Addr> = (net + 1..bcast).filter(|&h| h != me_n).map(Ipv4Addr::from).collect();
+    let per_thread = hosts.len().div_ceil(128).max(1);
     let handles: Vec<_> = hosts
-        .chunks(8)
+        .chunks(per_thread)
         .map(|chunk| {
             let chunk = chunk.to_vec();
             let found = found.clone();
             std::thread::spawn(move || {
-                for h in chunk {
-                    let addr = SocketAddr::V4(SocketAddrV4::new(Ipv4Addr::new(a, b, c, h), shared::CONTROL_PORT));
-                    let Ok(s) = std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(400)) else { continue };
+                for ip in chunk {
+                    let addr = SocketAddr::V4(SocketAddrV4::new(ip, shared::CONTROL_PORT));
+                    let Ok(s) = std::net::TcpStream::connect_timeout(&addr, Duration::from_millis(300)) else { continue };
                     let _ = s.set_read_timeout(Some(Duration::from_millis(1500)));
                     let mut s = s;
                     if let Ok(m) = shared::read_message(&mut s) {
@@ -196,6 +237,6 @@ fn scan_subnet() -> Vec<Phone> {
         let _ = h.join();
     }
     let v = found.lock().unwrap().clone();
-    shared::log("app", &format!("Nettsøk på {a}.{b}.{c}.0/24: fant {} mobil(er)", v.len()));
+    shared::log("app", &format!("Nettsøk på {}/{prefix}: fant {} mobil(er)", Ipv4Addr::from(net), v.len()));
     v
 }
