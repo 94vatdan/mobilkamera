@@ -109,6 +109,10 @@ fn stream_from(
     let mut decoder = Decoder::new(width, height, shared::FPS).map_err(|e| format!("dekoder: {e}"))?;
     let mut pending_config: Vec<u8> = Vec::new();
     let mut frames_seen = 0u64;
+    let mut decoded = 0u64;
+    let mut luma_sum = 0u64;
+    let mut errors = 0u64;
+    let mut last_report = std::time::Instant::now();
 
     while running.load(Ordering::SeqCst) {
         let m = shared::read_message(&mut s).map_err(|e| e.to_string())?;
@@ -126,8 +130,31 @@ fn stream_from(
                     d
                 };
                 let result = decoder.decode(&data, m.pts_us, |y, uv, stride, w, h| {
+                    decoded += 1;
+                    // Gjennomsnittlig lysstyrke i et rutenett av punkter (billig).
+                    let (mut sum, mut n) = (0u64, 0u64);
+                    for r in (0..h as usize).step_by(64) {
+                        for c in (0..w as usize).step_by(64) {
+                            sum += y[r * stride + c] as u64;
+                            n += 1;
+                        }
+                    }
+                    luma_sum += sum / n.max(1);
                     frames.publish(|out| copy_nv12(y, uv, stride, w, h, out, width, height));
                 });
+                if result.is_err() {
+                    errors += 1;
+                }
+                if last_report.elapsed() >= Duration::from_secs(5) {
+                    log(&format!(
+                        "Siste 5 s: {frames_seen} mottatt totalt, {decoded} dekodet, {errors} feil, snitt-lysstyrke {} (16=svart, 235=hvit)",
+                        luma_sum / decoded.max(1)
+                    ));
+                    decoded = 0;
+                    luma_sum = 0;
+                    errors = 0;
+                    last_report = std::time::Instant::now();
+                }
                 if let Err(e) = result {
                     log(&format!("Dekodingsfeil: {e}. Ber om nytt nøkkelbilde."));
                     shared::write_message(&mut s, msg::KEYFRAME, &[]).map_err(|e| e.to_string())?;
